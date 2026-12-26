@@ -253,7 +253,7 @@ function rpc(method,...args){return new Promise((ok,fail)=>google.script.run.wit
 async function start(){try{data=cloud?JSON.parse(await rpc('readRecords')):JSON.parse(localStorage.getItem(key)||'[]');if(!currentBridge())data.push(...initial.filter(p=>!by(p.id)));data.sort((a,b)=>(a.order||0)-(b.order||0)||a.id.localeCompare(b.id));render()}catch(e){root.textContent='Không đọc được dữ liệu. '+e.message}}
 async function save(obj,done,msg='Đã lưu',keepPanel=false){
  if(booting||busy||activating)return
- if(!cloud&&localProfile!==(localStorage.getItem(directSlot)||''))return say('Kết nối đã đổi. Tải lại trang.')
+ if(!cloud&&!proxy&&localProfile!==(localStorage.getItem(directSlot)||''))return say('Kết nối đã đổi. Tải lại trang.')
  if(panel.open&&panel.querySelector?.("form")?.processingImage)return say("Đang xử lý ảnh, vui lòng chờ.")
  busy=true
  try{
@@ -531,7 +531,7 @@ function photoStore(key,value){
 }
 async function photoAPI(link,photoAction,id,jpeg){
  if(!photoOK(id)||!link||!zValid(link.url,link.key))throw Error('photo')
- const resp=await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:Date.now(),jpeg})})
+ const resp=proxy?await apiRequest({photoAction,id,key:link.key,stamp:Date.now(),jpeg}):await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:Date.now(),jpeg})})
  const result=await resp.json()
  if(!resp.ok||!result.ok)throw Error('photo')
  return result.jpeg
@@ -914,7 +914,7 @@ let galleryRun=0,galleryBusy=false
 async function galleryRequest(photoAction,id='img-'+uid(),jpeg){
  const link=JSON.parse(currentBridge()||'null')
  if(!link||!zValid(link.url,link.key))throw Error('Hãy kết nối Google Sheets trong Cấu hình.')
- const res=await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:Date.now(),jpeg})})
+ const res=proxy?await apiRequest({photoAction,id,key:link.key,stamp:Date.now(),jpeg}):await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:Date.now(),jpeg})})
  const out=await res.json()
  if(!res.ok||!out.ok)throw Error('Không thể cập nhật kho. Hãy tải lại danh sách.')
  return out
@@ -1120,7 +1120,46 @@ const directSlot='sb-direct-profile',localProfile=localStorage.getItem(directSlo
 let profile=localProfile,bridgeName='sb-bridge-v1'+profile,key='sodangbai-v1'+profile
 let incoming=''
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pair=')){readPair();if(incoming)go(7);else if(currentBridge())say('Máy này đã kết nối Google Sheets.')}})
-function currentBridge(){return localStorage.getItem(bridgeName)}
+let proxy=''
+async function apiRequest(payload){
+ const r=await fetch('/api/sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-SB-Client':'1'},body:JSON.stringify(payload),signal:AbortSignal.timeout(60000)})
+ if(r.status===401&&!payload.action){location.reload();throw Error('login')}
+ return r
+}
+function loginView(){
+ root.innerHTML='<form class="box pad" id="access" style="max-width:420px;margin:8vh auto"><h2>Mở Sổ đăng bài</h2><p>Nhập mật khẩu chung để kết nối Google Sheets.</p><label>Mật khẩu<input id="password" type="password" autocomplete="current-password" required></label><label><input style="display:inline;width:auto" type="checkbox" id="remember"> Ghi nhớ 30 ngày trên máy riêng</label><button class="main">Đăng nhập</button><p role="status" id="authError"></p></form>'
+ el('access').onsubmit=async e=>{
+  e.preventDefault()
+  try{
+   const r=await apiRequest({action:'login',password:el('password').value,remember:el('remember').checked})
+   if(r.ok&&(await r.json()).ok)return location.reload()
+   el('authError').textContent=r.status===401?'Mật khẩu chưa đúng.':'Kiểm tra cấu hình Vercel.'
+  }catch{el('authError').textContent='Không thể kết nối. Vui lòng thử lại.'}
+ }
+}
+async function logout(){
+ try{if((await apiRequest({action:'logout'})).ok)return location.reload()}catch{}
+ say('Chưa đăng xuất được. Kiểm tra mạng.')
+}
+async function useServer(){
+ if(location.protocol!=='https:')return true
+ try{
+  const resp=await apiRequest({action:'status'})
+  if(resp.status===401){loginView();return false}
+  const state=await resp.json()
+  if(resp.ok&&state.mode==='direct')return true
+  if(!resp.ok||!state.ok||!state.scope)throw Error()
+  profile='-server-'+state.scope
+  bridgeName='sb-bridge-v1'+profile
+  key='sodangbai-v1'+profile
+  proxy=JSON.stringify({url:'/api/sheet'})
+  return true
+ }catch{
+  root.innerHTML='<section class="box pad"><h2>Chưa kết nối được API Vercel</h2><p>Kiểm tra mạng và hai biến BRIDGE_KEY, APP_PASSWORD (ít nhất 12 ký tự), sau đó triển khai lại.</p>'+btn('Thử lại','location.reload()')+'</section>'
+  return false
+ }
+}
+function currentBridge(){return proxy||localStorage.getItem(bridgeName)}
 function readPair(){
  if(!location.hash.startsWith('#pair='))return
  const value=location.hash.slice(6)
@@ -1135,13 +1174,14 @@ async function copyPair(){
 }
 async function boot(){
  if(cloud){booting=false;return start()}
+ if(!await useServer())return
  readPair()
  if(incoming||(!currentBridge()&&!localStorage.getItem(key)))tab=7
  if(currentBridge()&&!localStorage.getItem(key)){
  root.textContent='Đang đọc Google Sheets qua Apps Script…'
  await zPush()
  if(!localStorage.getItem(key)){
- root.innerHTML='<p>Không đọc được Google Sheets. Tạm dừng ghi dữ liệu.</p>'+btn('Thử lại','location.reload()')+btn('Ngắt máy này','zUnlink()')
+ root.innerHTML='<p>Không đọc được Google Sheets. Tạm dừng ghi dữ liệu.</p>'+btn('Thử lại','location.reload()')+btn(proxy?'Đăng xuất':'Ngắt máy này','zUnlink()')
  return
  }
  }
@@ -1209,15 +1249,17 @@ async function transferLink(makeLink=false){
  finally{if(el('transferPass'))el('transferPass').value=''}
 }
 function zPanel(){
+ if(proxy)return '<section class="box pad"><h2>Google Sheets · Vercel</h2><p id="bridgeInfo" role="status"></p><div class="row">'+btn('Đồng bộ ngay','zPush(true)','main')+btn('Đăng xuất','logout()')+'</div></section>'
  if(cloud)return ''
  const active=!!currentBridge()
  const pass=field('Mật khẩu riêng · ít nhất 10 ký tự','transferPass','','password','autocomplete="off"')
  let box='<section class="box pad"><h2>API Google Apps Script</h2><p id="bridgeInfo" role="status"></p>'
- if(active)return box+'<p>Đồng bộ với Google Sheets khi lưu và khoảng 10 giây một lần khi đang xem trang.</p><div class="row">'+btn('Đồng bộ ngay','zPush(true)','main')+btn('Ngắt máy này','zUnlink()')+'</div><hr><h3>Kết nối máy khác</h3><p>Đặt mật khẩu dài, riêng biệt rồi tạo link. Mở link trên máy mới và nhập mật khẩu một lần. Ai có cả hai đều có thể đọc và sửa dữ liệu. Hãy chuyển mật khẩu riêng.</p>'+pass+'<div class="row">'+btn('Tạo link kết nối','transferLink(true)','main')+btn('Xuất tệp kết nối','transferLink()')+'</div><div id="pairOut" hidden><label>Link kết nối đã mã hóa<input readonly id="pairAddress" onclick="this.select()"></label>'+btn('Sao chép link','copyPair()','green')+'</div></section>'
+ if(active)return box+'<p>Đồng bộ với Google Sheets khi lưu và khoảng 10 giây một lần khi đang xem trang.</p><div class="row">'+btn('Đồng bộ ngay','zPush(true)','main')+btn(proxy?'Đăng xuất':'Ngắt máy này','zUnlink()')+'</div><hr><h3>Kết nối máy khác</h3><p>Đặt mật khẩu dài, riêng biệt rồi tạo link. Mở link trên máy mới và nhập mật khẩu một lần. Ai có cả hai đều có thể đọc và sửa dữ liệu. Hãy chuyển mật khẩu riêng.</p>'+pass+'<div class="row">'+btn('Tạo link kết nối','transferLink(true)','main')+btn('Xuất tệp kết nối','transferLink()')+'</div><div id="pairOut" hidden><label>Link kết nối đã mã hóa<input readonly id="pairAddress" onclick="this.select()"></label>'+btn('Sao chép link','copyPair()','green')+'</div></section>'
  if(incoming)return box+'<h3>Kết nối máy này</h3><p>Nhập mật khẩu đã đặt trên máy cũ. Chỉ lưu kết nối trên thiết bị của bạn.</p>'+pass+btn('Kết nối và ghi nhớ','transferLink()','main')+btn('Hủy','location.reload()')+'</section>'
  return box+'<h3>Kết nối không cần đăng nhập</h3><p>Trên máy đang có dữ liệu, vào Cấu hình → Tạo link kết nối. Mở link đó trên máy này để nhận dữ liệu.</p><details><summary>Nhập tệp kết nối</summary><label>Tệp kết nối<input id="linkFile" type="file" accept=".sbd"></label>'+pass+btn('Nhập tệp kết nối','transferLink()','green')+'</details><details><summary>Nhập khóa Apps Script đã có</summary>'+field('BRIDGE_KEY','bridgeSecret','','password','autocomplete="off"')+btn('Kết nối và ghi nhớ','zLink()','main')+'</details>'+'</section>'
 }
 function zUnlink(){
+ if(proxy)return logout()
  if(!confirm('Ngắt kết nối trên máy này? Dữ liệu Google Sheets được giữ nguyên.'))return
  localStorage.removeItem(bridgeName);localStorage.removeItem(bridgeName+'-state')
  localStorage.setItem(directSlot,'-'+uid())
@@ -1235,6 +1277,7 @@ function zPayload(items,now=new Date()){
 function zInfo(text){const node=el('bridgeInfo');if(node)node.textContent=text}
 function zStatus(){return localStorage.getItem(bridgeName+'-state')||'Chưa kết nối Apps Script.'}
 function zValid(url,key){
+ if(proxy&&url==='/api/sheet')return true
  return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)&&/^[a-f0-9-]{72}$/i.test(key)
 }
 let syncRefreshNeeded=false
@@ -1253,7 +1296,7 @@ function syncLabel(s){
  if(node)node.textContent=s
 }
 async function syncFull(manual){
- if(localProfile!==(localStorage.getItem(directSlot)||''))return
+ if(!proxy&&localProfile!==(localStorage.getItem(directSlot)||''))return
  if(cloud)return
  const raw=currentBridge()
  if(!raw){if(manual)say('Hãy thiết lập cầu nối trước.');return}
@@ -1271,7 +1314,7 @@ async function syncFull(manual){
    zInfo('Đang đồng bộ…')
    const pending=rows.filter(r=>base[r.id]!== (r.v||0))
    await uploadPhotos(pending,link)
-   const resp=await fetch(url,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(30000):undefined,method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({syncV3:true,key:link.key,stamp:Date.now(),base,rows:pending.map(r=>({...r,v:r.v||0}))})})
+   const resp=proxy?await apiRequest({syncV3:true,key:link.key,stamp:Date.now(),base,rows:pending.map(r=>({...r,v:r.v||0}))}):await fetch(url,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(30000):undefined,method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({syncV3:true,key:link.key,stamp:Date.now(),base,rows:pending.map(r=>({...r,v:r.v||0}))})})
    const result=await resp.json()
    if(raw!==currentBridge())return
    if(result.conflict)throw Error('conflict')
