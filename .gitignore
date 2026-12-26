@@ -1,0 +1,7 @@
+.env*
+.vercel/
+node_modules/
+*.sbd
+so-dang-bai-*.json
+*.zip
+.DS_Store
