@@ -270,8 +270,22 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
 #bulkStats{font-weight:600;color:var(--a)}
 .bulkActions{position:sticky;bottom:0;padding:10px 0;background:var(--card)}
 .bulkActions button{width:100%}
+#vnTime{display:block;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:370px){#vnTime{font-size:10px}}
+.pickHead{position:sticky;top:0;background:var(--card);padding:8px 0;z-index:1}
+.pickSnippet{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--ink)}
+#stockFind{width:100%;margin:10px 0;font-size:16px}
+#stockCount{font-size:12px;color:var(--sub)}
+.stockChoice{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
+.stockAdd{flex:1;border:0;text-align:left;justify-content:space-between;padding:12px 6px}
+.stockAdd:hover{background:var(--soft)}
+.stockAdd span:first-child{min-width:0;overflow-wrap:anywhere}
+.stockAdd span:last-child{white-space:nowrap;font-size:13px}
+.stockAdd small{display:block;font-weight:400}
+.stockAdd strong{color:var(--a);background:var(--soft);padding:7px;border-radius:7px}
+.stockChoice .flat{font-size:12px;padding:9px 5px}
 </style></head><body>
-<aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
+<aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><time id="vnTime"></time><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script>
 'use strict'
 const el=id=>document.getElementById(id), panel=el('panel'), root=el('content'), cloud=!!window.google?.script?.run
@@ -282,8 +296,28 @@ const names=['Checklist đăng bài','Lịch sử đã đăng','Lịch đăng b�
 const initial=[]
 let data=[],tab=8,day='',busy=false,timer,zone='Asia/Ho_Chi_Minh',selected='',query='',group='',period=7
 const uid=()=>crypto.randomUUID(), by=id=>data.find(r=>r.id===id),list=t=>data.filter(r=>r.type===t),pages=()=>list('page').filter(p=>!p.hidden)
-function clock(tz=zone,d=new Date()){let a=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(p=>[p.type,p.value]));return a.year+'-'+a.month+'-'+a.day+'T'+a.hour+':'+a.minute}
-const today=(p)=>clock(p?.tz).slice(0,10),fmt=d=>d.split('-').reverse().join('/'),shift=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10),norm=s=>(s||'').trim().toLowerCase().replace(/\s+/g,' ')
+let clockOffset=0,checkedAt=0
+const vnNow=()=>Date.now()+clockOffset
+const vnFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+function clock(_tz=zone,d=new Date(vnNow())){
+ const a=Object.fromEntries(vnFormatter.formatToParts(d).map(p=>[p.type,p.value]))
+ return a.year+'-'+a.month+'-'+a.day+'T'+a.hour+':'+a.minute
+}
+function setServerClock(response,before){
+ const end=Date.now(),ts=Date.parse(response.headers?.get?.('date')||'')
+ if(!Number.isFinite(ts)||end<before||end-before>8000)return
+ const delta=Math.round(ts+500-(before+end)/2)
+ clockOffset=Math.abs(delta)>1500?delta:0
+ checkedAt=end
+}
+function displayTime(){
+ const node=el('vnTime')
+ if(!node)return
+ const t=clock()
+ node.textContent=t.slice(11)+' · '+fmt(t.slice(0,10))+' · VN'
+ node.title=checkedAt?'Giờ Việt Nam (UTC+7) · Đã đối chiếu máy chủ':'Giờ Việt Nam (UTC+7) · Theo đồng hồ thiết bị'
+}
+const today=()=>clock().slice(0,10),fmt=d=>d.split('-').reverse().join('/'),shift=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10),norm=s=>(s||'').trim().toLowerCase().replace(/\s+/g,' ')
 let oldData,cache;const logs=()=>{if(oldData!==data){oldData=data;cache=list('log').sort((a,b)=>b.at.localeCompare(a.at)||b.created-a.created)}return cache},onDay=(p,d)=>logs().filter(r=>r.pid===p.id&&r.at.startsWith(d||today(p)))
 function clearDuplicate(){
  const toast=el('toast')
@@ -405,7 +439,7 @@ function dashStats(d,n){
    const page=byPage.get(record.pid),date=record.at.slice(0,10)
    if(!page||!counts.has(date))continue
    counts.set(date,counts.get(date)+1)
-   if(date===d){page.count++;page.lastPost=Math.max(page.lastPost||0,Number(record.created)||Date.parse(record.at)||1);if(recent.length<6)recent.push(record)}
+   if(date===d){page.count++;page.lastPost=Math.max(page.lastPost||0,Number(record.created)||Date.parse(record.at+'+07:00')||1);if(recent.length<6)recent.push(record)}
  }
  const positions=new Map(checkPages().map((p,i)=>[p.id,i]))
  const rows=[...byPage.values()].sort((a,b)=>(a.lastPost||0)-(b.lastPost||0)||positions.get(a.p.id)-positions.get(b.p.id))
@@ -424,7 +458,7 @@ function dashStats(d,n){
  return {rows,target,done,met,partial,waiting,unset,recent,counts,total:counts.get(d),missing:target-done}
 }
 function dashOpen(i,id=''){
- selected=id;query='';day=day||today();tab=i;render()
+ selected=id;query='';tab=i;render()
 }
 function dashChart(counts){
  const points=[...counts],long=points.length>7,step=Math.max(1,Math.ceil(Math.max(...counts.values())/4))
@@ -470,7 +504,7 @@ function pendingTop(s,d){
  const tracked=s.rows
  const items=plans.concat(stock)
  const line=r=>{
-   const p=active.get(r.pid),plan=r.type==='plan',late=plan&&r.at<clock(p?.tz||zone)
+   const p=active.get(r.pid),plan=r.type==='plan',late=plan&&r.at<clock()
    const info=plan?(late?'Quá giờ · ':'')+fmt(r.at.slice(0,10))+' · '+r.at.slice(11):'Trong kho'
    const open=plan?call('sendPlan',r.id):call('usePost',r.id)
    return '<div class="todoLine"><div><b>'+esc(plan?p?.name||'Chọn trang khi đăng':'Chưa dùng')+'</b><br><small class="'+(late?'dueLate':'')+'">'+info+'</small></div><div class="todoText"><small>'+esc(r.topic||p?.topic||'')+'</small><div>'+esc(r.body||r.note||(r.photoId?'Bài có ảnh':'Chưa nhập nội dung'))+'</div></div><div class="row">'+photoButton(r)+(r.body?btn('Sao chép',call('copyText',r.id)):'')+btn(plan?'Đăng':'Chọn trang',open,'main')+removeButton(r)+'</div></div>'
@@ -617,7 +651,7 @@ function plannedRows(){
 function queueBox(){
  const d=day||today(),all=plannedRows(),ready=all.filter(r=>r.at.slice(0,10)<=d)
  const show=r=>{
-  const p=by(r.pid),late=r.at<clock(p?.tz||zone)
+  const p=by(r.pid),late=r.at<clock()
   return '<div class="todoLine"><div><b>'+esc(p?.name||'Chọn trang khi đăng')+'</b><br><small class="'+(late?'dueLate':'')+'">'+(late?'Quá giờ · ':'')+fmt(r.at.slice(0,10))+' · '+r.at.slice(11)+'</small></div><div class="todoText"><small>'+esc(r.topic||p?.topic||'Chưa gán chủ đề')+'</small><div>'+esc(r.body||r.note||(r.photoId?'Bài có ảnh':'Không kèm nội dung'))+'</div></div><div class="row">'+btn('Sửa',call('preparePlan',r.id))+btn('Đăng',call('sendPlan',r.id),'main')+removeButton(r)+'</div></div>'
  }
  return '<section class="box todoBox planQueue"><div class="bar"><div><h2>Bài đã lên lịch · '+all.length+'</h2><small>Đến hết '+fmt(d)+' · '+ready.length+' bài chờ</small></div><div class="row">'+btn('Xem lịch','dashOpen(2)')+btn('+ Soạn lịch','preparePlan()','main')+'</div></div>'+
@@ -644,7 +678,7 @@ function photoStore(key,value){
 }
 async function photoAPI(link,photoAction,id,jpeg){
  if(!photoOK(id)||!link||!zValid(link.url,link.key))throw Error('photo')
- const resp=proxy?await apiRequest({photoAction,id,key:link.key,stamp:Date.now(),jpeg}):await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:Date.now(),jpeg})})
+ const resp=proxy?await apiRequest({photoAction,id,key:link.key,stamp:vnNow(),jpeg}):await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:vnNow(),jpeg})})
  const result=await resp.json()
  if(!resp.ok||!result.ok)throw Error('photo')
  return result.jpeg
@@ -739,7 +773,7 @@ function preparePlan(id='',pid='',preset=''){
  const f=el('entry'),target=el('planPage')
  mountPhoto(f,r)
  f.oninput=watchHistory(f,id)
- function hint(){el('planZone').textContent=by(target.value)?.tz||'Giờ Việt Nam · Chọn trang để nhận nhắc lịch Zalo'}
+ function hint(){el('planZone').textContent='Giờ Việt Nam (UTC+7)'}
  hint()
  let previous=by(target.value)?.topic||''
  target.onchange=()=>{hint();const t=by(target.value)?.topic||'';if(!val('topic')||val('topic')===previous)el('topic').value=t;previous=t}
@@ -748,7 +782,7 @@ function preparePlan(id='',pid='',preset=''){
    const p=by(val('planPage')),when=val('when'),more=e.submitter?.value==='more'
    if(!val('body')&&!val('note')&&!val('media')&&!f.photoId&&!p)return say('Nhập nội dung, ghi chú hoặc chọn trang để tạo lịch.')
    if(el('dup').textContent&&!confirm('Bài đã có trong lịch sử. Vẫn lên lịch?'))return
-   const item={...r,photoId:f.photoId||'',id:r.id||uid(),type:'plan',created:r.created||Date.now(),at:when,pid:p?.id||noPage,name:p?.name||'Chưa chọn trang',account:p?.account||'',body:val('body'),topic:val('topic')||p?.topic||'',batch:val('batch'),media:val('media'),note:val('note')}
+   const item={...r,photoId:f.photoId||'',id:r.id||uid(),type:'plan',created:r.created||vnNow(),at:when,pid:p?.id||noPage,name:p?.name||'Chưa chọn trang',account:p?.account||'',body:val('body'),topic:val('topic')||p?.topic||'',batch:val('batch'),media:val('media'),note:val('note')}
    save(item,()=>{if(tab===2){day=when.slice(0,10);render()}if(more)preparePlan('',item.pid,new Date(Date.parse(when+'Z')+3600000).toISOString().slice(0,16))},'Đã lưu lịch · '+fmt(when.slice(0,10))+' '+when.slice(11))
  }
 }
@@ -783,10 +817,10 @@ function sendPlan(id){
    if(warning&&signature!==duplicateAck){
      duplicateAck=signature;ok.textContent='Vẫn ghi nhận bài trùng';return
    }
-   const at=clock(p.tz),count=onDay(p).length+1
+   const at=clock(),count=onDay(p).length+1
    saving=true;ok.disabled=true;ok.textContent='Đang lưu…'
    try{
-    await save({...r,type:'log',photoId:f.photoId||'',scheduledAt:r.at,at,created:Date.now(),pid:p.id,name:p.name,account:p.account||'',topic:r.topic||p.topic||'',body:val('body'),url:val('postedUrl')},null,'✓ Đã đăng · '+p.name+' · '+at.slice(11)+' · '+count+(p.target?' / '+p.target:'')+' bài hôm nay')
+    await save({...r,type:'log',photoId:f.photoId||'',scheduledAt:r.at,at,created:vnNow(),pid:p.id,name:p.name,account:p.account||'',topic:r.topic||p.topic||'',body:val('body'),url:val('postedUrl')},null,'✓ Đã đăng · '+p.name+' · '+at.slice(11)+' · '+count+(p.target?' / '+p.target:'')+' bài hôm nay')
    }finally{saving=false;ok.disabled=false;reset()}
  }
 }
@@ -856,24 +890,24 @@ function lookupKey(event,check=false){
 
 const safe=u=>/^https?:\/\/[^\s]+$/i.test(u||'')?esc(u):'',link=(u,t)=>safe(u)?'<a target="_blank" rel="noopener noreferrer" href="'+safe(u)+'">'+esc(t)+'</a>':''
 const call=(f,id)=>f+"('"+id+"')",draft=id=>'sb-draft-'+profile+(cloud?'google':'local')+id
-function record(p,at,fields={}){return {id:uid(),type:'log',pid:p.id,name:p.name,account:p.account,topic:p.topic||'',at,created:Date.now(),...fields}}
+function record(p,at,fields={}){return {id:uid(),type:'log',pid:p.id,name:p.name,account:p.account,topic:p.topic||'',at,created:vnNow(),...fields}}
 let lastQuick=0
 function quick(id,fromCard=false){
  if(Date.now()-lastQuick<850||busy)return
  lastQuick=Date.now()
- const p=by(id),at=clock(p.tz),r=record(p,at)
+ const p=by(id),at=clock(),r=record(p,at)
  return save(r,fromCard?()=>{cardCooldown=Date.now()+3000}:null,fromCard?{quickLog:r.id,name:p.name}:'Đã ghi nhận · '+p.name+' · '+fmt(at.slice(0,10))+' '+at.slice(11))
 }
 function see(id){tab=1;query='';selected=id;render()}
 function compose(id,source='',preset=''){
- let p=by(id),r=by(source)||JSON.parse(localStorage.getItem(draft(id))||'{}'),now=clock(p.tz)
+ let p=by(id),r=by(source)||JSON.parse(localStorage.getItem(draft(id))||'{}'),now=clock()
  if(preset&&!['log','plan'].includes(r.type))r.at=preset+now.slice(10)
  let at=r.at||((day||today(p))+now.slice(10))
  const editing=r.type==='log',topic=r.topic??p.topic,done=onDay(p,day).length
  const timeBlock=editing?field('Ngày giờ đã ghi nhận','when',at,'datetime-local','required'):'<details id="timing" '+(r.type==='plan'||tab===2?'open':'')+'><summary>Hẹn giờ đăng</summary>'+field('Giờ dự kiến','when',at,'datetime-local')+'</details>'
  const extra=[r.batch,r.url,r.media,r.note].filter(Boolean).length
  openPanel(p.name,'<form class="pageEntry" id="entry" novalidate>'+
- '<div class="pageMeta"><b>'+done+(p.target?' / '+p.target:'')+' bài</b><span>'+(day?fmt(day):'Hôm nay')+' · '+esc(p.tz==='Asia/Ho_Chi_Minh'?'Giờ Việt Nam':p.tz)+'</span></div>'+
+ '<div class="pageMeta"><b>'+done+(p.target?' / '+p.target:'')+' bài</b><span>'+(day?fmt(day):'Hôm nay')+' · '+'Giờ Việt Nam (UTC+7)'+'</span></div>'+
  '<div class="quickLabel"><label for="body">Nội dung <span>(tùy chọn)</span></label><button type="button" class="pagePaste" onclick="pasteText()">'+ico(10)+'Dán nội dung</button></div>'+
  '<textarea id="body" rows="3" placeholder="Dán nội dung bằng Ctrl + V…" aria-describedby="dup">'+esc(r.body)+'</textarea><div class="pageInfo"><small>'+(editing?'Đang sửa bài': 'Tự lưu giờ khi bấm Đã đăng')+'</small><small id="count"></small></div><div id="dup" class="warn" aria-live="polite"></div>'+
  '<details><summary>Chủ đề <span id="topicBadge">'+esc(topic||'Chưa gán')+'</span></summary>'+topicSelect(topic)+'</details>'+
@@ -903,8 +937,8 @@ function compose(id,source='',preset=''){
  if(!validForm)return
  if(type==='plan'&&!val('when'))return say('Chọn ngày giờ dự kiến.')
  if(type==='log'&&el('dup').textContent&&!confirm('Nội dung đã dùng. Vẫn lưu?'))return
- const at=auto?clock(p.tz):val('when')
- if(!auto&&type==='log'&&at!==r.at&&at>clock(p.tz))return say('Không thể sửa giờ đăng sang tương lai.')
+ const at=auto?clock():val('when')
+ if(!auto&&type==='log'&&at!==r.at&&at>clock())return say('Không thể sửa giờ đăng sang tương lai.')
  let x=['log','plan'].includes(r.type)?{...r,...fields(),type,at}:record(p,at,{...fields(),type})
  save(x,()=>{if(!source)localStorage.removeItem(draft(id));if(next){let ps=checkPages();if(ps.length)compose(ps[(ps.findIndex(item=>item.id===p.id)+1)%ps.length].id)}},type==='plan'?'Đã lưu lịch':'Đã lưu bài · '+p.name+' · '+fmt(at.slice(0,10))+' '+at.slice(11))
  }
@@ -957,7 +991,7 @@ function fastPost(){
          return
        }
      }
-     const at=clock(p.tz)
+     const at=clock()
      submit.textContent='Đang lưu…'
      await save(record(p,at,{body,...photoFields(form)}),null,'Đã ghi nhận · '+p.name+' · '+fmt(at.slice(0,10))+' '+at.slice(11))
      resetPrompt()
@@ -985,7 +1019,7 @@ function match(r,q){return norm([r.name,r.topic,r.batch,r.body,r.note,r.account,
 function card(r){
  if(r.type==='plan')return '<article><b>'+esc(r.at.slice(11)+' · '+r.name)+'</b><small> · '+esc(r.topic||'Chưa gán')+'</small><p>'+esc(r.body||r.note||(r.photoId?'Bài có ảnh':'Không kèm nội dung'))+'</p><div class="row">'+photoButton(r)+btn('Đăng',call('sendPlan',r.id),'main')+btn('Sửa lịch',call('preparePlan',r.id))+btn('Gỡ',call('removeItem',r.id),'flat')+'</div></article>'
  let id="'"+r.id+"'",lib=r.type==='post'
- return '<article><div class="bar" style="padding:0"><b>'+esc(lib?r.topic||'Bài trong kho':r.at.slice(11)+' · '+r.name)+'</b><small>'+esc([!lib&&r.topic,r.batch].filter(Boolean).join(' · '))+'</small></div><p>'+esc(r.body||'Không lưu nội dung')+'</p><small>'+esc(r.note)+'</small><div class="row">'+photoButton(r)+link(r.url,'Facebook')+link(r.media,'Ảnh / Video')+(r.body?btn('Sao chép','copyText('+id+')','green'):'')+(lib?btn('Dùng bài','usePost('+id+')','main')+btn('Sửa','postForm('+id+')'):btn(r.type==='plan'?'Mở & xác nhận':'Sửa',"compose('"+r.pid+"',"+id+")"))+btn(r.type==='log'?'Hoàn tác':'Gỡ','removeItem('+id+')','flat')+'</div></article>'
+ return '<article><div class="bar" style="padding:0"><b>'+esc(lib?r.topic||'Bài trong kho':r.at.slice(11)+' · '+r.name)+'</b><small>'+esc([!lib&&r.topic,r.batch].filter(Boolean).join(' · '))+'</small></div><p>'+esc(r.body||'Không lưu nội dung')+'</p><small>'+esc(r.note)+'</small><div class="row">'+photoButton(r)+link(r.url,'Facebook')+link(r.media,'Ảnh / Video')+(r.body?btn('Sao chép','copyText('+id+')','green'):'')+(lib?btn('Chọn trang','usePost('+id+')','main')+btn('Sửa','postForm('+id+')'):btn(r.type==='plan'?'Mở & xác nhận':'Sửa',"compose('"+r.pid+"',"+id+")"))+btn(r.type==='log'?'Hoàn tác':'Gỡ','removeItem('+id+')','flat')+'</div></article>'
 }
 function removeButton(r){
  return btn('Gỡ',call('removeItem',r.id),'removeLink')
@@ -1022,12 +1056,49 @@ function schedule(){
  let d=day||today(),m=d.slice(0,7),first=m+'-01',plans=plannedRows(),rows=plans.filter(x=>x.at.startsWith(d))
  root.innerHTML='<div class="box pad"><div class="bar"><h2>Tháng '+m.slice(5)+' / '+m.slice(0,4)+'</h2>'+btn('+ Lên lịch','preparePlan()','main')+'</div><div class="days">'+['T2','T3','T4','T5','T6','T7','CN'].map(x=>'<b>'+x+'</b>').join('')+'<i></i>'.repeat((new Date(first).getUTCDay()+6)%7)+Array.from({length:31},(_,i)=>shift(first,i)).filter(x=>x.startsWith(m)).map(x=>btn(+x.slice(8)+'<small>'+plans.filter(a=>a.at.startsWith(x)).length+' lịch</small>',call('dateSet',x),x===d?'green':'')).join('')+'</div></div><h2>'+fmt(d)+'</h2>'+(rows.map(card).join('')||empty('Chưa có lịch cho ngày này.'))+'<details><summary>Tất cả lịch đang chờ ('+plans.length+')</summary>'+grouped(plans)+'</details>'
 }
-function usePost(id=''){openPanel('Chọn trang',pages().map(p=>'<article>'+btn(person(p),"compose('"+p.id+"','"+id+"','"+(day||today(p))+"')",'flat person')+'</article>').join('')||empty('Hãy thêm trang trước.'))}
+function usePost(id){
+ const post=by(id)
+ if(post?.type!=='post')return say('Bài không còn trong kho.')
+ const listNow=checkPages()
+ if(!listNow.length)return openPanel('Chọn trang',empty('Hãy thêm trang trước.'))
+ const posted=()=>logs().filter(r=>r.sourcePost===id||(post.body&&contentKey(r.body)===contentKey(post.body))||(post.photoId&&r.photoId===post.photoId))
+ const prior=posted()
+ const same=p=>!!post.topic&&contentKey(p.topic)===contentKey(post.topic)
+ const used=p=>prior.some(r=>r.pid===p.id)
+ const rank=p=>4*Number(used(p))+2*Number(!same(p))+Number(p.target>0&&onDay(p).length>=p.target)
+ listNow.sort((a,b)=>rank(a)-rank(b))
+ openPanel('Chọn trang đăng','<div class="pickHead"><p class="pickSnippet">'+esc(post.body||post.note||'Bài có ảnh')+'</p><small>Chọn tên trang để cộng 1 bài theo giờ Việt Nam. Chỉ ghi nhận, không đăng lên Facebook.</small><input id="stockFind" type="search" aria-label="Tìm trang" placeholder="Tìm trang, tài khoản, chủ đề…"><div id="stockCount"></div></div><div id="stockList"></div>')
+ const input=el('stockFind'),box=el('stockList')
+ function draw(){
+  const q=norm(input.value)
+  const filtered=listNow.filter(p=>norm([p.name,p.account,p.topic].join(' ')).includes(q))
+  el('stockCount').textContent=filtered.length+' / '+listNow.length+' trang · '+fmt(today())
+  box.innerHTML=filtered.map(p=>{
+   const count=onDay(p).length
+   return '<div class="stockChoice"><button class="stockAdd" data-plus="'+p.id+'"><span><b>'+esc(p.name)+'</b><small>'+esc([p.topic||'Chưa gán chủ đề',p.account!==p.name?p.account:''].filter(Boolean).join(' · '))+'</small>'+(used(p)?'<small class="dueLate">Đã dùng bài này</small>':'')+'</span><span>'+count+' / '+(p.target||'—')+' <strong>+1</strong></span></button><button class="flat" data-edit="'+p.id+'">Soạn</button></div>'
+  }).join('')||empty('Không tìm thấy trang phù hợp.')
+ }
+ input.oninput=draw
+ box.onclick=e=>{
+  const button=e.target.closest('button')
+  if(!button||busy||!panel.open||el('stockList')!==box)return
+  const p=by(button.dataset.plus||button.dataset.edit)
+  if(p?.type!=='page'||p.hidden||by(id)?.type!=='post'||by(id).v!==post.v)return say('Bài hoặc trang đã thay đổi. Hãy mở lại.')
+  if(button.dataset.edit){closePanel();return compose(p.id,id)}
+  const matches=posted()
+  if(matches.length&&!confirm('Bài đã dùng trên '+[...new Set(matches.map(r=>r.name))].join(', ')+'. Vẫn cộng 1 bài cho '+p.name+'?'))return
+  const log=record(p,clock(),{sourcePost:id,body:post.body||'',topic:post.topic||p.topic||'',batch:post.batch||'',media:post.media||'',photoId:post.photoId||'',note:post.note||'',url:post.url||''})
+  cardCooldown=Date.now()+3000
+  save(log,null,{quickLog:log.id,name:p.name})
+ }
+ draw();input.focus()
+}
+
 let galleryRun=0,galleryBusy=false
 async function galleryRequest(photoAction,id='img-'+uid(),jpeg){
  const link=JSON.parse(currentBridge()||'null')
  if(!link||!zValid(link.url,link.key))throw Error('Hãy kết nối Google Sheets trong Cấu hình.')
- const res=proxy?await apiRequest({photoAction,id,key:link.key,stamp:Date.now(),jpeg}):await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:Date.now(),jpeg})})
+ const res=proxy?await apiRequest({photoAction,id,key:link.key,stamp:vnNow(),jpeg}):await fetch(link.url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000),body:JSON.stringify({photoAction,id,key:link.key,stamp:vnNow(),jpeg})})
  const out=await res.json()
  if(!res.ok||!out.ok)throw Error('Không thể cập nhật kho. Hãy tải lại danh sách.')
  return out
@@ -1254,8 +1325,8 @@ function hidePage(id){
 function suggest(){return [['batches','batch'],['groups','group'],['accounts','account']].map(([id,k])=>'<datalist id="'+id+'">'+[...new Set(data.flatMap(r=>r.id==='config'?r[k]||[]:[r[k]]).filter(Boolean))].map(v=>opt(v,v)).join('')+'</datalist>').join('')}
 function editPage(id,personal=false){
  let p=by(id)||{id:uid(),type:'page',order:Date.now()}
- openPanel(id?'Cấu hình trang':personal?'Thêm tài khoản':'Thêm trang','<form id="edit">'+field(personal?'Tên tài khoản':'Tên trang','name',p.name,'text','required')+(personal?'':field('Tài khoản quản lý (để trống nếu là trang cá nhân)','account',p.account,'text','list="accounts"'))+field('Nhóm tài khoản','group',p.group,'text','list="groups"')+topicSelect(p.topic)+suggest()+field('Từ khóa tìm kiếm','keyword',p.keyword)+field('Chỉ tiêu riêng (bài/ngày)','target',ownGoal(p)?p.target||0:'','number','min="0" step="1" placeholder="Theo mức chung · '+commonGoal()+'"')+'<small>Để trống để theo mức chung, nhập 0 để tắt.</small>'+field('Link Facebook','url',p.url,'url')+'<label>Múi giờ'+choose('tz',['Asia/Ho_Chi_Minh','America/New_York','America/Chicago','America/Denver','America/Los_Angeles','UTC'],p.tz)+'</label><button class="main">Lưu cấu hình</button></form>')
- el('edit').onsubmit=e=>{e.preventDefault();if(!val('name'))return;save({...p,name:val('name'),account:val('account')||val('name'),group:val('group'),topic:val('topic'),keyword:val('keyword'),...goalFields(val('target')),url:val('url'),tz:val('tz')})}
+ openPanel(id?'Cấu hình trang':personal?'Thêm tài khoản':'Thêm trang','<form id="edit">'+field(personal?'Tên tài khoản':'Tên trang','name',p.name,'text','required')+(personal?'':field('Tài khoản quản lý (để trống nếu là trang cá nhân)','account',p.account,'text','list="accounts"'))+field('Nhóm tài khoản','group',p.group,'text','list="groups"')+topicSelect(p.topic)+suggest()+field('Từ khóa tìm kiếm','keyword',p.keyword)+field('Chỉ tiêu riêng (bài/ngày)','target',ownGoal(p)?p.target||0:'','number','min="0" step="1" placeholder="Theo mức chung · '+commonGoal()+'"')+'<small>Để trống để theo mức chung, nhập 0 để tắt.</small>'+field('Link Facebook','url',p.url,'url')+'<p>Múi giờ · Việt Nam (UTC+7)</p><button class="main">Lưu cấu hình</button></form>')
+ el('edit').onsubmit=e=>{e.preventDefault();if(!val('name'))return;save({...p,name:val('name'),account:val('account')||val('name'),group:val('group'),topic:val('topic'),keyword:val('keyword'),...goalFields(val('target')),url:val('url'),tz:zone})}
 }
 function topicNames(current=''){
  const names=new Map()
@@ -1318,7 +1389,9 @@ let incoming=''
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pair=')){readPair();if(incoming)go(7);else if(currentBridge())say('Máy này đã kết nối Google Sheets.')}})
 let proxy=''
 async function apiRequest(payload){
+ const before=Date.now()
  const r=await fetch('/api/sheet',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-SB-Client':'1'},body:JSON.stringify(payload),signal:AbortSignal.timeout(60000)})
+ if(payload.action==='status'&&r.ok)setServerClock(r,before)
  if(r.status===401&&!payload.action){location.reload();throw Error('login')}
  return r
 }
@@ -1383,6 +1456,7 @@ async function boot(){
  }
  await start()
  booting=false
+ checkDay()
  if(currentBridge()&&!lastPoll)zPush()
 }
 async function connectDirect(link){
@@ -1392,7 +1466,7 @@ async function connectDirect(link){
  try{
  zInfo('Đang kiểm tra Apps Script và đọc dữ liệu…')
  const {url,key:secret}=link
- const resp=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000),body:JSON.stringify({syncV3:true,key:secret,stamp:Date.now(),base:{},rows:[]})})
+ const resp=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000),body:JSON.stringify({syncV3:true,key:secret,stamp:vnNow(),base:{},rows:[]})})
  const result=await resp.json()
  if(!resp.ok||!result.ok||!Array.isArray(result.rows)||!result.rows.every(valid))throw Error()
  const rows=result.rows
@@ -1462,11 +1536,11 @@ function zUnlink(){
  location.reload()
 }
 function zLink(){return connectDirect({url:presetEndpoint,key:val('bridgeSecret')})}
-function zPayload(items,now=new Date()){
+function zPayload(items,now=new Date(vnNow())){
  const cutoff=shift(clock('Asia/Ho_Chi_Minh',now).slice(0,10),-2)
  return items.filter(r=>r.type==='page'||r.type==='removed'||(['log','plan'].includes(r.type)&&r.at>=cutoff)).map(r=>{
    const base={type:r.type,id:r.id,v:r.v||0}
-   if(r.type==='page')return {...base,name:r.name,tz:r.tz||'Asia/Ho_Chi_Minh',target:r.target||0,hidden:!!r.hidden}
+   if(r.type==='page')return {...base,name:r.name,tz:zone,target:r.target||0,hidden:!!r.hidden}
    return r.type==='removed'?base:{...base,pid:r.pid,at:r.at}
  })
 }
@@ -1508,9 +1582,14 @@ async function syncFull(manual){
    const base=JSON.parse(localStorage.getItem(baseKey)||'{}')
    syncLabel('Đang lưu vào Sheets…')
    zInfo('Đang đồng bộ…')
-   const pending=rows.filter(r=>base[r.id]!== (r.v||0))
+   const pending=[]
+   for(const r of rows){
+     if(r.type==='page'&&r.tz&&r.tz!==zone&&base[r.id]!==undefined){
+       pending.push({...r,tz:zone,v:Math.max(r.v||0,base[r.id]+1)})
+     }else if(base[r.id]!== (r.v||0))pending.push(r)
+   }
    await uploadPhotos(pending,link)
-   const resp=proxy?await apiRequest({syncV3:true,key:link.key,stamp:Date.now(),base,rows:pending.map(r=>({...r,v:r.v||0}))}):await fetch(url,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(30000):undefined,method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({syncV3:true,key:link.key,stamp:Date.now(),base,rows:pending.map(r=>({...r,v:r.v||0}))})})
+   const resp=proxy?await apiRequest({syncV3:true,key:link.key,stamp:vnNow(),base,rows:pending.map(r=>({...r,v:r.v||0}))}):await fetch(url,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(30000):undefined,method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({syncV3:true,key:link.key,stamp:vnNow(),base,rows:pending.map(r=>({...r,v:r.v||0}))})})
    const result=await resp.json()
    if(raw!==currentBridge())return
    if(result.conflict)throw Error('conflict')
@@ -1537,7 +1616,7 @@ async function syncFull(manual){
      if(panel.open||dragging||['INPUT','TEXTAREA','SELECT'].includes(active?.tagName)||tab===3||tab===4)syncRefreshNeeded=true
      else render()
    }
-   status='Đã đồng bộ Google Sheets · '+logs().length+' bài · '+pages().length+' trang · '+new Date().toLocaleString('vi-VN')
+   status='Đã đồng bộ Google Sheets · '+logs().length+' bài · '+pages().length+' trang · '+new Date(vnNow()).toLocaleString('vi-VN',{timeZone:zone,hourCycle:'h23'})+' (UTC+7)'
    syncLabel('Google Sheets ✓')
  }catch(e){
    status=e.message==='conflict'?'Xung đột phiên bản. Bản trên máy vẫn được giữ. Hãy sao lưu trước khi xử lý.':e.message==='large'?'Bản ghi quá dài cho Google Sheets. Hãy rút gọn hoặc dùng liên kết.':'Chưa xác nhận lưu vào Sheets. Dữ liệu vẫn ở máy. Mở Cấu hình để thử lại.'
@@ -1677,13 +1756,29 @@ function valid(x){
  if(!x||typeof x!=='object'||!['post','page','log','plan','settings','source','removed'].includes(x.type))return false
  if(x.type==='page'&&(!x.name||typeof x.name!=='string'))return false
  if(['log','plan'].includes(x.type)&&(!x.pid||!x.at))return false
- if(x.tz)try{clock(x.tz)}catch{return false}
+ if(x.tz)try{new Intl.DateTimeFormat('en',{timeZone:x.tz})}catch{return false}
  return typeof x.id==='string'&&/^[a-zA-Z0-9-]+$/.test(x.id)&&(!x.pid||typeof x.pid==='string'&&/^[a-zA-Z0-9-]+$/.test(x.pid))&&(!x.at||typeof x.at==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.at))&&(!x.target||Number.isInteger(x.target))&&(!x.tz||typeof x.tz==='string'&&/^[a-zA-Z_/]+$/.test(x.tz))}
 function backup(){download('so-dang-bai-'+today()+'.json',JSON.stringify(data,null,2))}
 document.addEventListener('click',e=>{if(!e.target.closest('#side,#menu'))el('side').classList.remove('open')})
 panel.addEventListener('cancel',()=>{clearDuplicate();document.body.append(el('toast'))})
 let lastDate=''
-setInterval(()=>{let stamp=pages().map(p=>today(p)).join();if(panel.open||dragging)return;if(lastDate&&stamp!==lastDate&&!day&&(tab===0||tab===8))render();lastDate=stamp},15000)
+function checkDay(){
+ if(booting||document.hidden)return
+ displayTime()
+ if(panel.open||dragging||busy)return
+ const stamp=today()
+ if(lastDate&&stamp!==lastDate&&!day&&[0,1,2,5,8].includes(tab))render()
+ lastDate=stamp
+}
+async function refreshTime(){
+ if(document.hidden||location.protocol!=='https:'||booting)return
+ try{await apiRequest({action:'status'})}catch{}
+ checkDay()
+}
+setInterval(checkDay,1000)
+setInterval(refreshTime,300000)
+document.addEventListener('visibilitychange',refreshTime)
+window.addEventListener('online',refreshTime)
 if(localStorage.mode==='dark')document.body.classList.add('dark')
 boot()
 </script></body></html>
