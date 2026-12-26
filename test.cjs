@@ -26,4 +26,31 @@ async function test(){
  assert.equal(c.ev('data[0].name'),'Demo')
  console.log('PASS')
 }
-test()
+test().then(testApi)
+async function testApi(){
+const handler=require(process.cwd()+'/api/sheet.js')
+const assert=require('node:assert/strict')
+let cookie='',bodySent
+async function call(body){
+ let status,out
+ await handler({method:'POST',headers:{host:'demo','content-type':'application/json','x-sb-client':'1',cookie},body},{setHeader(k,v){if(k==='Set-Cookie')cookie=v.split(';')[0]},status(s){status=s;return this},json(v){out=v}})
+ return [status,out]
+}
+global.fetch=async (url,opt)=>{bodySent=JSON.parse(opt.body);return Response.json({ok:true,rows:[],key:bodySent.key})}
+await (async()=>{
+ delete process.env.APP_PASSWORD;delete process.env.BRIDGE_KEY
+ assert.equal((await call({action:'status'}))[1].mode,'direct')
+ process.env.APP_PASSWORD='demo-password'
+ process.env.BRIDGE_KEY='a'.repeat(72)
+ assert.equal((await call({action:'status'}))[0],401)
+ assert.equal((await call({action:'login',password:'bad'}))[0],401)
+ assert.equal((await call({action:'login',password:process.env.APP_PASSWORD,remember:true}))[0],200)
+ assert((await call({action:'status'}))[1].scope)
+ const reply=await call({syncV3:true,rows:[],base:{}})
+ assert.equal(reply[0],200);assert.equal(reply[1].key,undefined);assert.equal(bodySent.key,process.env.BRIDGE_KEY)
+ assert.equal((await call({photoAction:'galleryList',id:'img-'+crypto.randomUUID()}))[0],200)
+ await call({action:'logout'})
+ assert.equal((await call({action:'status'}))[0],401)
+ console.log('PASS')
+})()
+}
