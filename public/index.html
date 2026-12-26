@@ -268,8 +268,6 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
 #bulkPreview li+li{border-top:1px solid var(--line)}
 #bulkPreview small{display:block}
 #bulkStats{font-weight:600;color:var(--a)}
-.skipDup{display:flex;align-items:center;gap:8px}
-.skipDup input{width:auto;margin:0;accent-color:var(--a)}
 .bulkActions{position:sticky;bottom:0;padding:10px 0;background:var(--card)}
 .bulkActions button{width:100%}
 </style></head><body>
@@ -1169,26 +1167,25 @@ function splitPosts(raw,mode,existing){
  })
 }
 function batchEditor(){
- openPanel('Nhập nhiều bài','<form id="importPosts"><label>Chia bài theo<select id="splitMode"><option value="line">Mỗi dòng là một bài</option><option value="block">Dòng trống giữa hai bài</option></select></label><label>Nội dung<textarea id="bulkBody" placeholder="Tôi viết bài 1.&#10;Tôi viết bài 2." required></textarea></label><label class="skipDup"><input type="checkbox" checked id="skipDup"> Bỏ qua các bài trùng</label><div id="bulkStats" role="status"></div><ol id="bulkPreview"></ol>'+topicSelect()+field('Nhóm bài (không bắt buộc)','batch','','text','list="batches"')+suggest()+'<div class="bulkActions"><button class="main" id="bulkSave">Lưu vào kho</button></div></form>')
- const input=el('bulkBody'),skip=el('skipDup'),button=el('bulkSave')
+ openPanel('Nhập nhiều bài','<form id="importPosts"><label>Chia bài theo<select id="splitMode"><option value="line">Mỗi dòng là một bài</option><option value="block">Dòng trống giữa hai bài</option></select></label><label>Nội dung<textarea id="bulkBody" placeholder="Tôi viết bài 1.&#10;Tôi viết bài 2." required></textarea></label><small>Tự bỏ bài trùng trong danh sách, kho, lịch đăng và lịch sử.</small><div id="bulkStats" role="status"></div><ol id="bulkPreview"></ol>'+topicSelect()+field('Nhóm bài (không bắt buộc)','batch','','text','list="batches"')+suggest()+'<div class="bulkActions"><button class="main" id="bulkSave">Lưu vào kho</button></div></form>')
+ const input=el('bulkBody'),button=el('bulkSave')
  function preview(){
   const rows=splitPosts(input.value,el('splitMode').value,data)
-  const ready=rows.filter(r=>!skip.checked||!r.warnings.length)
-  const conflicts=rows.filter(r=>r.warnings.length)
-  el('bulkStats').textContent=rows.length+' bài · '+conflicts.length+' trùng · '+ready.length+' sẽ lưu'
-  const shown=rows.slice(0,100)
-  el('bulkPreview').innerHTML=shown.map(r=>'<li>'+esc(r.body)+(r.warnings.length?'<small class="dueLate">'+esc(r.warnings.join(' · '))+'</small>':'')+'</li>').join('')+(rows.length>100?'<li>Chỉ xem trước 100 bài đầu.</li>':'')
+  const ready=rows.filter(r=>!r.warnings.length)
+  const skipped=rows.length-ready.length
+  el('bulkStats').textContent=rows.length+' bài · bỏ qua '+skipped+' bài trùng · '+ready.length+' sẽ lưu'
+  const shown=ready.slice(0,100)
+  el('bulkPreview').innerHTML=shown.map(r=>'<li>'+esc(r.body)+'</li>').join('')+(ready.length>100?'<li>Chỉ xem trước 100 bài đầu.</li>':'')
   button.disabled=!ready.length
   button.textContent='Lưu '+ready.length+' bài vào kho'
   return ready
  }
- input.oninput=skip.onchange=el('splitMode').onchange=preview
+ input.oninput=el('splitMode').onchange=preview
  el('importPosts').onsubmit=e=>{
   e.preventDefault()
   if(busy)return
   const ready=preview()
   if(!ready.length)return
-  if(ready.some(r=>r.warnings.length)&&!confirm('Lưu cả những bài trùng được đánh dấu?'))return
   const created=Date.now(),topic=val('topic'),batch=val('batch')
   const records=ready.map(({body},i)=>({id:uid(),type:'post',body,topic,batch,created,order:created+i}))
   if(records.some(r=>JSON.stringify(r).length>47000))return say('Có bài quá dài. Hãy chia nhỏ trước khi lưu.')
@@ -1199,10 +1196,25 @@ function batchEditor(){
 }
 function postForm(id){
  let r=by(id)||{id:uid(),type:'post'}
- openPanel('Bài trong kho','<form id="edit"><label>Nội dung<textarea id="body">'+esc(r.body)+'</textarea></label><div id="dup" class="warn"></div>'+topicSelect(r.topic)+field('Nhóm bài','batch',r.batch,'text','list="batches"')+suggest()+field('Link ảnh / video','media',r.media,'url')+'<button class="main">Lưu bài</button></form>')
+ openPanel('Bài trong kho','<form id="edit"><label>Nội dung<textarea id="body">'+esc(r.body)+'</textarea></label><div id="dup" class="warn"></div>'+topicSelect(r.topic)+field('Nhóm bài','batch',r.batch,'text','list="batches"')+suggest()+field('Link ảnh / video','media',r.media,'url')+'<button class="main" id="saveStock">Lưu bài</button></form>')
  mountPhoto(el('edit'),r)
- el('edit').oninput=watchHistory(el('edit'),r.id)
- el('edit').onsubmit=e=>{e.preventDefault();if(!val('body')&&!el('edit').photoId)return say('Thêm nội dung hoặc ảnh.');save({...r,photoId:el('edit').photoId||'',body:val('body'),topic:val('topic'),batch:val('batch'),media:val('media')})}
+ const original=contentKey(r.body)
+ const conflict=()=>{
+  const text=contentKey(val('body'))
+  if(!text||text===original)return ''
+  const match=data.find(x=>x.id!==r.id&&['post','plan','log'].includes(x.type)&&contentKey(x.body)===text)
+  if(!match)return ''
+  return 'Bỏ qua bài trùng · '+(match.type==='post'?'Đã có trong kho':match.type==='plan'?'Đã lên lịch':'Đã đăng trên '+(match.name||'trang trong lịch sử'))
+ }
+ const form=el('edit')
+ const check=()=>{
+  const message=conflict()
+  el('dup').textContent=message
+  el('saveStock').disabled=!!message
+  return message
+ }
+ form.oninput=e=>{const message=check();if(message&&e?.inputType==='insertFromPaste')say(message,true)}
+ el('edit').onsubmit=e=>{e.preventDefault();const error=check();if(error)return say(error);if(!val('body')&&!el('edit').photoId)return say('Thêm nội dung hoặc ảnh.');save({...r,photoId:el('edit').photoId||'',body:val('body'),topic:val('topic'),batch:val('batch'),media:val('media')})}
 }
 function searchView(){
  root.innerHTML='<div class="box pad"><div class="row">'+choose('pick',pageOpts(),'','Chọn trang')+'<input id="q" style="flex:1;min-width:180px" placeholder="Nhập từ khóa…"></div><hr><div id="sources" class="row"></div></div><div class="bar"><h2>Nguồn tham khảo</h2>'+btn('+ Thêm nguồn','newSource()')+'</div><div id="refs"></div><h2>Kết quả trong kho</h2><div id="results"></div>'
