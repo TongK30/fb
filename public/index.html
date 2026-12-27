@@ -710,21 +710,42 @@ async function photoViewer(id){
  }catch{state.textContent='Chưa tải được ảnh. Vui lòng kiểm tra kết nối Google Sheets.'}
 }
 function photoButton(r){return photoOK(r.photoId)?btn('Xem ảnh',call('photoViewer',r.photoId),'green'):''}
-async function shrinkPhoto(file){
+async function preparePhoto(file){
  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)||file.size>20*1024*1024)throw Error('Chọn ảnh JPG, PNG hoặc WebP tối đa 20 MB.')
  const img=await createImageBitmap(file)
+ const {width,height}=img
+ const c=document.createElement('canvas')
  try{
-  const c=document.createElement('canvas'),ctx=c.getContext('2d')
-  let ratio=Math.min(1,1920/Math.max(img.width,img.height))
-  for(let i=0;i<6;i++){
-   c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio))
-   ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height)
-   const url=c.toDataURL('image/jpeg',.9)
-   if(url.startsWith('data:image/jpeg;base64,')&&url.length<=2000023)return url.slice(23)
-   ratio*=.8
+  c.width=width;c.height=height
+  const ctx=c.getContext('2d')
+  const unsupported='Không thể xử lý ảnh '+width+' × '+height+' px trên thiết bị này.'
+  if(!ctx||!width||!height||c.width!==width||c.height!==height)throw Error(unsupported)
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0)
+  // Apps Script accepts up to 2,000,000 base64 characters per JPEG.
+  const encode=q=>new Promise((ok,no)=>c.toBlob(b=>b?.size&&b.type==='image/jpeg'?ok(b):no(Error(unsupported)),'image/jpeg',q))
+  const limit=1500000
+  let best=await encode(.96)
+  if(best.size>limit){
+   let low=5,high=95
+   best=null
+   while(low<=high){
+    const mid=Math.floor((low+high)/2),candidate=await encode(mid/100)
+    if(candidate.size<=limit){best=candidate;low=mid+1}
+    else high=mid-1
+   }
   }
-  throw Error('Ảnh quá lớn.')
- }finally{img.close()}
+  if(!best)throw Error('Ảnh '+width+' × '+height+' px vượt giới hạn lưu 1,5 MB sau nén. Đã bỏ qua, không thu nhỏ.')
+  const jpeg=await new Promise((ok,no)=>{
+   const reader=new FileReader()
+   reader.onload=()=>ok(reader.result.split(',')[1])
+   reader.onerror=()=>no(reader.error)
+   reader.readAsDataURL(best)
+  })
+  return {jpeg,width,height}
+ }finally{img.close();c.width=c.height=0}
+}
+function photoError(e){
+ return /^(Chọn ảnh|Ảnh |Không thể xử lý ảnh)/.test(e.message)?e.message:'Không lưu được ảnh. Kiểm tra tệp, dung lượng và kết nối.'
 }
 function mountPhoto(form,r={}){
  if(!form?.querySelector||cloud)return
@@ -747,12 +768,12 @@ function mountPhoto(form,r={}){
    if(!file||form.processingImage)return
    form.processingImage=true;pick.disabled=true;status.textContent='Đang xử lý ảnh…'
    try{
-    const jpeg=await shrinkPhoto(file),id='img-'+uid()
+    const {jpeg,width,height}=await preparePhoto(file),id='img-'+uid()
     await photoStore(id,{jpeg})
     if(!form.isConnected)return
     form.photoId=id;refresh();form.oninput?.({target:input})
-    status.textContent='Ảnh JPEG · '+Math.ceil(jpeg.length*0.75/1024)+' KB · '+(currentBridge()?'Đồng bộ khi lưu bài':'Đang lưu trên máy')
-   }catch(e){status.textContent=e.message?.startsWith('Chọn ảnh')?e.message:'Không lưu được ảnh. Thử ảnh khác hoặc kiểm tra dung lượng máy.'}
+    status.textContent=width+' × '+height+' px · JPEG · '+Math.ceil(jpeg.length*0.75/1024)+' KB · '+(currentBridge()?'Đồng bộ khi lưu bài':'Đang lưu trên máy')
+   }catch(e){status.textContent=photoError(e)}
    finally{form.processingImage=false;pick.disabled=false;input.value=''}
  }
  pick.onclick=()=>input.click()
@@ -1106,7 +1127,7 @@ async function galleryRequest(photoAction,id='img-'+uid(),jpeg){
 function galleryMsg(t){if(el('galMsg'))el('galMsg').textContent=t}
 async function gallery(){
  const run=++galleryRun
- root.innerHTML='<div class="row"><button class="main" onclick="el(\'galFiles\').click()">＋ Thêm ảnh</button><input hidden multiple type="file" accept="image/png,image/jpeg,image/webp" id="galFiles"><button onclick="galleryPaste()">Dán ảnh</button><button onclick="gallery()">Tải lại</button><small>Ctrl + V · JPG, PNG, WebP · Tối đa 20 MB mỗi ảnh</small></div><p id="galMsg" role="status">Đang tải kho ảnh…</p><div id="galGrid"></div>'
+ root.innerHTML='<div class="row"><button class="main" onclick="el(\'galFiles\').click()">＋ Thêm ảnh</button><input hidden multiple type="file" accept="image/png,image/jpeg,image/webp" id="galFiles"><button onclick="galleryPaste()">Dán ảnh</button><button onclick="gallery()">Tải lại</button><small>Ctrl + V · JPG, PNG, WebP · Tối đa 20 MB mỗi ảnh · Giữ nguyên kích thước pixel</small></div><p id="galMsg" role="status">Đang tải kho ảnh…</p><div id="galGrid"></div>'
  el('galFiles').onchange=e=>galleryAdd([...e.target.files])
  const grid=el('galGrid')
  try{
@@ -1132,6 +1153,7 @@ async function gallery(){
  img.alt='Ảnh trong kho';img.src='data:image/jpeg;base64,'+jpeg
  await img.decode()
  preview.replaceChildren(img)
+ const dims=document.createElement('small');dims.textContent=img.naturalWidth+' × '+img.naturalHeight+' px';dims.style.cssText='display:block;text-align:center;margin-top:6px';preview.after(dims)
  preview.onclick=()=>{
  const modal=el('imageModal')
  modal.dataset.id=r.id;el('viewState').textContent=''
@@ -1168,13 +1190,13 @@ async function galleryAdd(files){
  if(galleryBusy)return say('Vui lòng chờ thao tác trước hoàn tất.')
  if(!files.length)return
  galleryBusy=true
- let n=0
+ let n=0,issue=''
  try{
  for(const [i,file] of files.entries()){
  galleryMsg('Đang lưu ảnh '+(i+1)+' / '+files.length)
- try{await galleryRequest('gallerySave','img-'+uid(),await shrinkPhoto(file));n++}catch{}
+ try{const {jpeg}=await preparePhoto(file);await galleryRequest('gallerySave','img-'+uid(),jpeg);n++}catch(e){if(!issue)issue=photoError(e)}
  }
- }finally{galleryBusy=false;if(tab===9)gallery();say('Đã lưu '+n+'/'+files.length+' ảnh.'+(n<files.length?' Kiểm tra định dạng, dung lượng và kết nối.':''))}
+ }finally{galleryBusy=false;if(tab===9)gallery();say('Đã lưu '+n+'/'+files.length+' ảnh.'+(issue?' '+issue:''))}
 }
 async function galleryPaste(){
  try{
