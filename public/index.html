@@ -284,6 +284,12 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
 .stockAdd small{display:block;font-weight:400}
 .stockAdd strong{color:var(--a);background:var(--soft);padding:7px;border-radius:7px}
 .stockChoice .flat{font-size:12px;padding:9px 5px}
+.galCard .captionLabel{margin:10px 0;font-size:13px}
+.captionState{float:right;font-weight:400;color:var(--sub)}
+.galCard .captionLabel textarea{min-height:78px;font-size:14px;padding:8px 10px;line-height:1.45}
+.galCard .copyBoth{width:100%;font-size:14px}
+.galCard .row{gap:5px;margin-top:6px}
+.galCard .row button{flex:1 1 auto;font-size:12px;padding:8px 5px;white-space:nowrap}
 </style></head><body>
 <aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><time id="vnTime"></time><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script>
@@ -408,7 +414,7 @@ async function save(obj,done,msg='Đã lưu',keepPanel=false){
  else{let stored=JSON.parse(localStorage.getItem(key)||'[]');if(changes.some(c=>(stored.find(r=>r.id===c.id)?.v||0)!==c.v-1))throw Error('Dữ liệu đã thay đổi. Tải lại trang.');if(stored.length)data=currentBridge()?stored:stored.concat(initial.filter(p=>!stored.some(x=>x.id===p.id)))}
  const next=data.filter(r=>!changes.some(c=>c.id===r.id)).concat(changes).sort((a,b)=>(a.order||0)-(b.order||0)||a.id.localeCompare(b.id))
  if(!cloud)localStorage.setItem(key,JSON.stringify(next))
- data=next;if(!cloud)zPush();if(!keepPanel){closePanel();render()}done?.();say(msg)
+ data=next;if(!cloud)zPush();if(!keepPanel){closePanel();render()}done?.();if(msg!==null)say(msg)
  }catch(e){say('Lỗi lưu. '+e.message)}finally{busy=false}
 }
 function closePanel(){clearDuplicate();document.body.append(el('toast'));panel.close();panel.innerHTML=''}
@@ -1125,6 +1131,66 @@ async function galleryRequest(photoAction,id='img-'+uid(),jpeg){
  return out
 }
 function galleryMsg(t){if(el('galMsg'))el('galMsg').textContent=t}
+function galleryCaption(id){return by('caption-'+id)?.caption||''}
+function bindCaption(card,id){
+ const field=card.querySelector('textarea'),state=card.querySelector('.captionState')
+ const [preview,combined,copy,text,done]=card.querySelectorAll('button')
+ const keyId='caption-'+id
+ let timer,dirty=false,removed=false
+ function labels(){
+  combined.textContent=field.value.trim()?'Sao chép ảnh + caption':'Sao chép ảnh'
+  text.disabled=!field.value.trim()
+ }
+ function refresh(){
+  if(dirty||removed||document.activeElement===field)return
+  field.value=galleryCaption(id)
+  labels()
+ }
+ function persist(){
+  clearTimeout(timer)
+  if(removed||!dirty)return
+  if(busy||activating){timer=setTimeout(persist,300);return}
+  const value=field.value
+  if(value===galleryCaption(id)){dirty=false;state.textContent='';return}
+  state.textContent='Đang lưu…'
+  save({id:keyId,type:'settings',caption:value,v:by(keyId)?.v||0},()=>{
+    dirty=false
+    state.textContent='Đã lưu trên máy'
+    syncQueue.then(()=>{
+     if(!removed&&!dirty&&value===field.value)state.textContent=zStatus().startsWith('Đã đồng bộ')?'Đã đồng bộ':'Chờ đồng bộ'
+    })
+  },null,true)
+ }
+ field.oninput=()=>{
+  dirty=true;labels();state.textContent='Đang nhập…'
+  clearTimeout(timer);timer=setTimeout(persist,650)
+ }
+ field.onblur=()=>{if(dirty)persist();else refresh()}
+ field.onpaste=e=>e.stopPropagation()
+ field.refreshCaption=refresh
+ refresh()
+ text.onclick=async()=>{
+  try{await navigator.clipboard.writeText(field.value);say('Đã sao chép caption.')}
+  catch{field.select();say('Nhấn Ctrl + C để sao chép caption.')}
+ }
+ return {preview,combined,copy,done,field,clear(){
+  removed=true;clearTimeout(timer)
+  const old=by(keyId)
+  if(old&&old.type!=='removed')save({id:keyId,type:'removed',v:old.v},null,null,true)
+ }}
+}
+function galleryClipboard(img,caption){
+ const c=document.createElement('canvas')
+ c.width=img.naturalWidth;c.height=img.naturalHeight
+ c.getContext('2d').drawImage(img,0,0)
+ const parts={'image/png':new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'))}
+ if(caption.trim()){
+  parts['text/plain']=new Blob([caption],{type:'text/plain'})
+  const html='<div><img src="'+esc(img.src)+'" alt=""><p>'+esc(caption).replace(/\r?\n/g,'<br>')+'</p></div>'
+  parts['text/html']=new Blob([html],{type:'text/html'})
+ }
+ return new ClipboardItem(parts)
+}
 async function gallery(){
  const run=++galleryRun
  root.innerHTML='<div class="row"><button class="main" onclick="el(\'galFiles\').click()">＋ Thêm ảnh</button><input hidden multiple type="file" accept="image/png,image/jpeg,image/webp" id="galFiles"><button onclick="galleryPaste()">Dán ảnh</button><button onclick="gallery()">Tải lại</button><small>Ctrl + V · JPG, PNG, WebP · Tối đa 20 MB mỗi ảnh · Giữ nguyên kích thước pixel</small></div><p id="galMsg" role="status">Đang tải kho ảnh…</p><div id="galGrid"></div>'
@@ -1141,9 +1207,10 @@ async function gallery(){
  for(const r of rows){
  const card=document.createElement('article')
  card.className='box galCard'
- card.innerHTML='<button class="galThumb" disabled>Đang tải…</button><div class="row"><button class="green" disabled>Sao chép</button><button class="main" disabled>✓ Đã đăng</button></div>'
+ card.innerHTML='<button class="galThumb" disabled>Đang tải…</button><label class="captionLabel">Caption <small class="captionState" role="status"></small><textarea rows="3" maxlength="5000" placeholder="Viết hoặc dán caption…"></textarea></label><button class="main copyBoth" disabled>Sao chép ảnh</button><div class="row"><button disabled>Chỉ ảnh</button><button disabled>Chỉ chữ</button><button class="green" disabled>✓ Đã đăng</button></div>'
  grid.append(card)
- const [preview,copy,done]=card.querySelectorAll('button')
+ const cap=bindCaption(card,r.id)
+ const {preview,combined,copy,done,field}=cap
  async function load(){
  preview.disabled=true
  try{
@@ -1161,23 +1228,22 @@ async function gallery(){
  modal.showModal()
  modal.addEventListener('close',()=>{if(modal.dataset.id===r.id){el('imageFull').removeAttribute('src');el('downloadImage').removeAttribute('href')}},{once:true})
  }
- copy.onclick=async()=>{
- try{
- const c=document.createElement('canvas')
- c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0)
- const png=new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'))
- await navigator.clipboard.write([new ClipboardItem({'image/png':png})])
- copy.textContent='✓ Đã copy';say('Đã sao chép ảnh. Nhấn Ctrl + V để dán.')
- }catch{say('Mở ảnh và nhấp chuột phải để sao chép ảnh.')}
+ async function copyImage(caption){
+  try{
+   await navigator.clipboard.write([galleryClipboard(img,caption)])
+   say(caption.trim()?'Đã sao chép ảnh và caption. Nếu thiếu chữ khi dán, bấm Chỉ chữ.':'Đã sao chép ảnh.')
+  }catch{say(caption.trim()?'Trình duyệt chưa hỗ trợ sao chép chung. Dùng Chỉ ảnh và Chỉ chữ.':'Mở ảnh và nhấp chuột phải để sao chép ảnh.')}
  }
+ combined.onclick=()=>copyImage(field.value)
+ copy.onclick=()=>copyImage('')
  done.onclick=async()=>{
- if(galleryBusy||!confirm('Xóa vĩnh viễn ảnh này khỏi kho Google Sheets? Thao tác này không cộng bài vào checklist.'))return
+ if(galleryBusy||!confirm('Xóa vĩnh viễn ảnh và gỡ caption khỏi kho Google Sheets? Thao tác này không cộng bài vào checklist.'))return
  galleryBusy=true;done.disabled=true;done.textContent='Đang xóa…'
- try{await galleryRequest('galleryDelete',r.id);card.remove();say('Đã xóa ảnh khỏi kho.');if(grid.isConnected){rows.splice(rows.indexOf(r),1);updateCount();if(!rows.length)grid.innerHTML=empty('Kho trống. Chọn nhiều ảnh hoặc dán ảnh vào đây.')}else if(tab===9)gallery()}
+ try{await galleryRequest('galleryDelete',r.id);cap.clear();card.remove();say('Đã xóa ảnh khỏi kho.');if(grid.isConnected){rows.splice(rows.indexOf(r),1);updateCount();if(!rows.length)grid.innerHTML=empty('Kho trống. Chọn nhiều ảnh hoặc dán ảnh vào đây.')}else if(tab===9)gallery()}
  catch{done.disabled=false;done.textContent='✓ Đã đăng';say('Chưa xác nhận xóa. Hãy tải lại kho.')}
  finally{galleryBusy=false}
  }
- preview.disabled=copy.disabled=done.disabled=false
+ preview.disabled=combined.disabled=copy.disabled=done.disabled=false
  }catch{preview.textContent='Tải lại ảnh';preview.disabled=false;preview.onclick=load}
  }
  queue.push(load)
@@ -1629,6 +1695,7 @@ async function syncFull(manual){
    if(snapshot!==JSON.stringify(next))localStorage.setItem(key,JSON.stringify(next))
    localStorage.setItem(baseKey,JSON.stringify(Object.fromEntries(next.map(r=>[r.id,r.v]))))
    data=next
+   if(tab===9)root.querySelectorAll('.captionLabel textarea').forEach(f=>f.refreshCaption?.())
    if(newHours&&tab===7){
     if(el('hourForm')?.dirty)el('hourFeedback').textContent='Giờ đã cập nhật từ nơi khác. Bấm Đặt lại để xem.'
     else showHours()
