@@ -345,6 +345,12 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
 }
 #pageCounts .freshLog{animation:roundFlash 3s ease-out}
 @keyframes roundFlash{0%,65%{box-shadow:inset 0 0 0 2px #10ae8c;background:var(--soft)}}
+</style><style>
+#webTimes{margin:12px 0;flex-wrap:wrap}
+#webTimes input{width:125px;margin:0}
+#reminderPanel h3{margin:16px 0 8px}
+#webAlert{position:fixed;bottom:22px;right:16px;z-index:1200;width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--text);padding:18px;border:1px solid var(--line);border-left:5px solid var(--a);border-radius:14px;box-shadow:0 10px 36px #0002;overflow-wrap:anywhere}
+#webAlert p{margin:10px 0}
 </style></head><body>
 <aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><time id="vnTime"></time><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script>
@@ -606,7 +612,7 @@ function pendingTop(s,d){
  }).join('')
  const progressTable=cards?'<table aria-label="Tiến độ từng trang"><thead><tr><th scope="col">STT</th><th scope="col">Trang</th><th scope="col">Tiến độ</th><th scope="col">Đăng gần nhất</th><th scope="col" aria-label="Ghi nhận"></th></tr></thead><tbody>'+cards+'</tbody></table>':''
  const tabs='<div class="tabs">'+btn('Tất cả · '+s.rows.length,'onlyMissing=false;dashboard()',onlyMissing?'':'active')+btn('Còn thiếu · '+(s.waiting+s.partial),'onlyMissing=true;dashboard()',onlyMissing?'active':'')+'</div>'
- const pagesBox='<section class="box todoBox dbPages"><div class="bar"><h2>Tiến độ từng trang</h2>'+tabs+'</div><div class="todoPages" id="pageCounts" tabindex="0" role="region" aria-label="Tiến độ từng trang">'+(progressTable||empty(s.rows.length?'Không có trang nào thiếu chỉ tiêu.':'Chưa có trang hoạt động.'))+'</div><div class="dbFoot"><small>Giờ Việt Nam · Nhấp đúp tên trang hoặc bấm +1.</small><div class="row">'+btn('Thêm trang','editPage()','flat')+btn('Checklist '+ico(14),'dashOpen(0)','flat')+'</div></div></section>'
+ const pagesBox='<section class="box todoBox dbPages"><div class="bar"><h2>Tiến độ từng trang</h2>'+tabs+'</div><div class="todoPages" id="pageCounts" tabindex="0" role="region" aria-label="Tiến độ từng trang">'+(progressTable||empty(s.rows.length?'Không có trang nào thiếu chỉ tiêu.':'Chưa có trang hoạt động.'))+'</div><div class="dbFoot"><small>Giờ Việt Nam · Nhấp đúp tên trang hoặc bấm +1.</small><div class="row">'+btn('Giờ nhắc','openReminders()','green')+btn('Thêm trang','editPage()','flat')+btn('Checklist '+ico(14),'dashOpen(0)','flat')+'</div></div></section>'
  const queue='<section class="box dbQueue"><div class="bar"><h2>Bài chờ đăng <span class="dbBadge">'+items.length+'</span></h2>'+btn('Lịch đăng '+ico(14),'dashOpen(2)','flat')+'</div><div class="todoList" tabindex="0" role="region" aria-label="Bài chờ đăng">'+(items.length?items.map(line).join(''):'<div class="dbEmpty">'+ico(9)+'<b>Không còn bài chờ</b><small>Thêm nội dung để chuẩn bị cho lần đăng tới.</small>'+btn('Mở kho nội dung','go(3)','green')+'</div>')+'</div></section>'
  return pagesBox+queue
 }
@@ -1919,9 +1925,9 @@ const hourSpecs=[
 function timePanel(){
  const r=by('zaloHours')
  if(!r?.hours)return '<p>Đang chờ cấu hình giờ từ Google Sheets. Kiểm tra kết nối nếu chưa thấy lịch.</p>'
- return '<form id="hourForm"><p>Giờ Việt Nam · Bật từng mục và chọn giờ nhận tin. Bot kiểm tra mỗi phút.</p>'+hourSpecs.map(([k,title,def],i)=>{
+ return '<form id="hourForm"><p>Chọn tối đa 3 giờ nhắc khi còn trang chưa đăng hoặc thiếu bài.</p>'+[...hourSpecs.slice(5),...hourSpecs.slice(0,5)].map(([k,title,def],i)=>{
  const value=r.hours[k],on=value&&value!=='tat'
- return (i===5?'<h3>Nhắc đăng thêm</h3><small>Chỉ gửi khi có trang chưa đăng hoặc còn thiếu chỉ tiêu.</small>':'')+'<div class="hourLine"><label><input type="checkbox" id="enable_'+k+'" '+(on?'checked':'')+'>'+title+'</label><input aria-label="'+title+'" type="time" required id="time_'+k+'" value="'+esc(on?value:def)+'" '+(on?'':'disabled')+'></div>'
+ return (i===3?'<h3>Kế hoạch và báo cáo</h3>':'')+'<div class="hourLine"><label><input type="checkbox" id="enable_'+k+'" '+(on?'checked':'')+'>'+title+'</label><input aria-label="'+title+'" type="time" required id="time_'+k+'" value="'+esc(on?value:def)+'" '+(on?'':'disabled')+'></div>'
  }).join('')+'<div class="row"><button class="main">Lưu giờ thông báo</button><button type="button" id="hourCancel">Đặt lại</button></div><p role="status" id="hourFeedback"></p></form>'
 }
 function showHours(){
@@ -1941,7 +1947,7 @@ function showHours(){
    e.preventDefault()
    const feedback=el('hourFeedback')
    if(by('zaloHours')?.v!==r.v){feedback.textContent='Giờ đã đổi từ nơi khác. Bấm Đặt lại để xem giờ mới.';return}
-   const hours={},reminders=new Set()
+   const hours={...r.hours},reminders=new Set()
    for(const [k] of hourSpecs){
     const t=el('enable_'+k).checked?el('time_'+k).value:'tat'
     if(t!=='tat'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){feedback.textContent='Hãy chọn giờ hợp lệ.';return}
@@ -2019,11 +2025,65 @@ function bindGoals(rows){
  preview()
 }
 function openGoals(){go(7);el('dailyBase').focus()}
+function openReminders(){
+ go(7)
+ el('reminderPanel').scrollIntoView({block:'start'})
+}
+function webSchedule(){
+ return by('webReminders')||{type:'settings',id:'webReminders',enabled:false,times:[]}
+}
+function reminderForm(){
+ const saved=webSchedule(),form=el('webSchedule'),box=el('webTimes')
+ const enabled=el('webOn'),note=el('webNote')
+ enabled.checked=!!saved.enabled
+ function add(value=''){
+   const row=document.createElement('div')
+   row.className='row'
+   row.innerHTML='<input aria-label="Giờ nhắc trên web" type="time" required><button type="button" aria-label="Gỡ mốc giờ">Gỡ</button>'
+   row.querySelector('input').value=value
+   row.querySelector('button').onclick=()=>{row.remove();if(!box.children.length)enabled.checked=false}
+   box.append(row)
+ }
+ saved.times.forEach(add)
+ el('addWebTime').onclick=()=>{add();enabled.checked=true;box.lastChild.querySelector('input').focus()}
+ enabled.onchange=()=>{if(enabled.checked&&!box.children.length)add('09:00')}
+ form.onsubmit=e=>{
+   e.preventDefault()
+   if(saved.v!==webSchedule().v){note.textContent='Lịch đã thay đổi trên máy khác. Mở lại Cấu hình để xem.';return}
+   const times=[...box.querySelectorAll('input')].map(x=>x.value).sort()
+   if(new Set(times).size!==times.length){note.textContent='Có hai mốc trùng giờ. Hãy gỡ hoặc đổi một mốc.';return}
+   if(enabled.checked&&!times.length){note.textContent='Hãy thêm giờ nhắc.';return}
+   save({...saved,times,enabled:enabled.checked},null,enabled.checked?'Đã lưu giờ nhắc trên web':'Đã tắt nhắc trên web')
+ }
+}
+let lastWebMinute=''
+function checkReminder(){
+ const schedule=webSchedule()
+ if(!schedule.enabled)return
+ const stamp=clock(),time=stamp.slice(11)
+ if(stamp===lastWebMinute||!schedule.times.includes(time))return
+ const slot=key+'-webReminder'
+ if(localStorage.getItem(slot)===stamp||el('toast')?.textContent)return
+ const pending=dashStats(stamp.slice(0,10),1).rows.filter(r=>r.left||(!r.p.target&&!r.count))
+ lastWebMinute=stamp
+ if(!pending.length)return
+ localStorage.setItem(slot,stamp)
+ el('webAlert')?.remove()
+ const alert=document.createElement('div')
+ alert.id='webAlert';alert.setAttribute('role','status')
+ alert.innerHTML='<b>Đến giờ đăng · '+time+' (VN)</b><p></p><div class="row"><button class="main">Xem tiến độ</button><button>Đóng</button></div>'
+ alert.querySelector('p').textContent=pending.length+' trang cần đăng · '+pending.slice(0,3).map(r=>r.p.name).join(', ')+(pending.length>3?'…':'')
+ alert.querySelector('button').onclick=()=>{if(panel.open)return;onlyMissing=false;go(8);el('pageCounts').scrollTop=0;alert.remove()}
+ alert.querySelector('button:last-child').onclick=()=>alert.remove()
+ document.body.append(alert)
+ setTimeout(()=>alert.remove(),60000)
+}
 function settings(){
  const goalPages=orderedPages()
  let r=by('config')||{type:'settings',id:'config'}
- root.innerHTML=zPanel()+'<section class="box pad"><h2>Giờ thông báo Zalo</h2><div id="hourBox"></div></section>'+goalPanel(goalPages)+topicSettings()+'<form id="prefs" class="box pad"><h2>Danh mục gợi ý</h2><p>Nhập các tên cách nhau bằng dấu phẩy. Các tên từng dùng vẫn được gợi ý.</p>'+field('Nhóm tài khoản','group',r.group?.join(', '))+field('Nhóm bài đăng','batch',r.batch?.join(', '))+'<button class="main">Lưu danh mục</button></form><div class="box pad"><h2>Dữ liệu</h2><p>'+(cloud?'Lưu vào Google Sheets. Bản nháp nằm trên thiết bị này.':'Bản chạy thử lưu tại trình duyệt này. Để đồng bộ, mở bản triển khai Google Apps Script.')+'</p><hr><div class="row">'+btn('Sao lưu JSON','backup()')+btn('Tải lại','location.reload()')+'</div><label>Nhập bản sao vào hệ thống mới<input id="restore" type="file" accept=".json"></label><small>Không bao gồm bản nháp hoặc tệp ảnh. Tải ảnh riêng bằng nút Xem ảnh. Chỉ nhập khi chưa thay đổi dữ liệu ban đầu.</small></div>'
+ root.innerHTML='<section class="box pad" id="reminderPanel"><h2>Giờ nhắc đăng bài</h2><p>Hằng ngày theo giờ Việt Nam (UTC+7)</p><h3>Qua bot Zalo</h3><div id="hourBox"></div><hr><form id="webSchedule"><label class="row"><input type="checkbox" id="webOn" style="width:auto"> Nhắc trên website</label><p>Hiện khi bạn đang xem Sổ đăng bài và còn trang cần đăng. Các mốc này không gửi qua bot.</p><div id="webTimes" class="row"></div><div class="row"><button type="button" id="addWebTime">＋ Thêm giờ</button><button class="main">Lưu lịch web</button></div><small role="status" id="webNote"></small></form></section>'+zPanel()+goalPanel(goalPages)+topicSettings()+'<form id="prefs" class="box pad"><h2>Danh mục gợi ý</h2><p>Nhập các tên cách nhau bằng dấu phẩy. Các tên từng dùng vẫn được gợi ý.</p>'+field('Nhóm tài khoản','group',r.group?.join(', '))+field('Nhóm bài đăng','batch',r.batch?.join(', '))+'<button class="main">Lưu danh mục</button></form><div class="box pad"><h2>Dữ liệu</h2><p>'+(cloud?'Lưu vào Google Sheets. Bản nháp nằm trên thiết bị này.':'Bản chạy thử lưu tại trình duyệt này. Để đồng bộ, mở bản triển khai Google Apps Script.')+'</p><hr><div class="row">'+btn('Sao lưu JSON','backup()')+btn('Tải lại','location.reload()')+'</div><label>Nhập bản sao vào hệ thống mới<input id="restore" type="file" accept=".json"></label><small>Không bao gồm bản nháp hoặc tệp ảnh. Tải ảnh riêng bằng nút Xem ảnh. Chỉ nhập khi chưa thay đổi dữ liệu ban đầu.</small></div>'
  showHours()
+ reminderForm()
  bindGoals(goalPages)
  if(!cloud)zInfo(zStatus())
  function readPrefs(){
@@ -2058,6 +2118,7 @@ function checkDay(){
  if(booting||document.hidden)return
  displayTime()
  if(panel.open||dragging||busy)return
+ checkReminder()
  const stamp=today()
  if(lastDate&&stamp!==lastDate&&!day&&[0,1,2,5,8].includes(tab))render()
  if(tab===8&&(!day||day===stamp)&&roundMinute!==clock()&&!waitingCard&&Date.now()>cardCooldown){
