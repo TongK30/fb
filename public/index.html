@@ -279,7 +279,7 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
 .stockChoice{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
 .stockAdd{flex:1;border:0;text-align:left;justify-content:space-between;padding:12px 6px}
 .stockAdd:hover{background:var(--soft)}
-.stockAdd span:first-child{min-width:0;overflow-wrap:anywhere}
+.stockAdd span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
 .stockAdd span:last-child{white-space:nowrap;font-size:13px}
 .stockAdd small{display:block;font-weight:400}
 .stockAdd strong{color:var(--a);background:var(--soft);padding:7px;border-radius:7px}
@@ -290,6 +290,61 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
 .galCard .copyBoth{width:100%;font-size:14px}
 .galCard .row{gap:5px;margin-top:6px}
 .galCard .row button{flex:1 1 auto;font-size:12px;padding:8px 5px;white-space:nowrap}
+</style><style>
+.avatarEditor .av{width:80px;height:80px;box-shadow:0 0 0 1px #ccdeda}
+.avatarEditor [hidden]{display:none}
+#fastPic .av,.stockAdd .pagePic{display:inline-block;vertical-align:middle;width:30px;height:30px;margin-right:7px}
+.stockAdd:has(.pagePic){display:flex;align-items:center}
+</style><style>
+.ideaFilters,.ideaGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.ideaFilters{grid-template-columns:2fr 1fr 1fr auto}
+.ideaFilters>*{min-width:0;margin:0}
+.ideaCard{display:flex;flex-direction:column;gap:12px;padding:15px;min-width:0;overflow-wrap:anywhere}
+.ideaCard .row{margin-top:auto}
+.ideaCard .pill{white-space:normal}
+.ideaPhoto,.ideaPhoto img{background:var(--soft);width:100%;height:174px;object-fit:contain;padding:0;overflow:hidden}
+.ideaText{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+#ideaList h3{overflow-wrap:anywhere}
+@media(max-width:850px){.ideaFilters{grid-template-columns:1fr 1fr}.ideaFilters input,.ideaFilters button{grid-column:1/-1}}
+</style><style>.dbGrid #pageCounts{display:block;padding:0;font-variant-numeric:tabular-nums}
+#pageCounts table{width:100%;table-layout:fixed;border-spacing:0;font-size:13px}
+#pageCounts :is(th,td){padding:8px 5px;text-align:center;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#pageCounts th{position:sticky;top:0;background:var(--bg);color:var(--sub);font-size:12px;z-index:2}
+#pageCounts th:first-child{width:40px}
+#pageCounts th:nth-child(2){text-align:left}
+#pageCounts th:nth-child(3){width:17%}
+#pageCounts th:nth-child(4){width:22%}
+#pageCounts th:last-child{width:50px}
+#pageCounts tr:hover td{background:var(--soft)}
+#pageCounts tr{--dot:var(--sub)}
+#pageCounts .new{--dot:#e24949}
+#pageCounts .started{--dot:#f59a23}
+#pageCounts .complete{--dot:#12af77}
+#pageCounts .dbName i{background:var(--dot);width:9px;height:9px;flex:none;border-radius:50%}
+#pageCounts .dbName,#pageCounts .dbMeter{width:100%;white-space:normal;border:none;background:none;padding:3px 0;touch-action:manipulation}
+#pageCounts .dbName,#pageCounts .person{display:flex;gap:7px;text-align:left;align-items:center;justify-content:flex-start;min-width:0}
+#pageCounts .dbName>span{min-width:0}
+#pageCounts .person>span:last-child{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+#pageCounts .av{width:36px;height:36px}
+#pageCounts td small:not(.dbNum small){display:block;margin-top:3px;font-size:11px;line-height:1.3;font-weight:400}
+#pageCounts .dbName small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pageCounts .dbAdd{width:36px;padding:0;height:36px;color:var(--a);background:var(--soft);border:0}
+#pageCounts .dbMeter{display:block;text-align:center}
+#pageCounts .dbNum,#pageCounts .dbNum small{font-size:14px;color:inherit;font-weight:700}
+#pageCounts .steps{display:flex;gap:3px;margin-top:5px}
+#pageCounts .steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+#pageCounts .steps i.filled{background:var(--dot)}
+@container(max-width:460px){
+ #pageCounts :is(th,td){padding:7px 2px;font-size:11px}
+ #pageCounts th:first-child{width:26px}
+ #pageCounts th:last-child{width:36px}
+ #pageCounts .dbAdd{width:32px}
+ #pageCounts .dbName,#pageCounts .person{gap:4px}
+ #pageCounts .av{width:25px;height:25px}
+ #pageCounts .person>span:last-child,#pageCounts .dbNum,#pageCounts .dbNum small{font-size:12px}
+}
+#pageCounts .freshLog{animation:roundFlash 3s ease-out}
+@keyframes roundFlash{0%,65%{box-shadow:inset 0 0 0 2px #10ae8c;background:var(--soft)}}
 </style></head><body>
 <aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><time id="vnTime"></time><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script>
@@ -298,7 +353,7 @@ const el=id=>document.getElementById(id), panel=el('panel'), root=el('content'),
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths=['M5 4h14v17H5z M9 3h6v3H9z M8 13l3 3 5-6','M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2','M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4','M3 6h7l2 3h9v11H3z','M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6','M4 20v-6 M11 20V4 M18 20V9','M4 20v-2q0-5 7-5t7 5v2 M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M18 4q5 3 0 6 M20 14q2 1 2 5','M3 6h18 M3 17h18 M7 3v6 M16 14v6','M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12','M4 12l5 5L20 6','M4 20l1-5L17 3l4 4L9 19z M14 6l4 4','M12 4v16 M4 12h16','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2','M15 5l-7 7 7 7','M9 5l7 7-7 7','M5 12h14 M12 5v14 M3 3h18v18H3z']
 const ico=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
-const names=['Checklist đăng bài','Lịch sử đã đăng','Lịch đăng bài','Kho nội dung','Tìm nội dung','Báo cáo','Tài khoản & trang','Cấu hình','Dashboard','Kho ảnh'],colors=['#dceaff','#dff6ec','#ffeccf','#eee6ff','#fbe1ec','#d8f3fc'],inks=['#3561ad','#04795b','#af6200','#724bc1','#a03973','#126a91']
+const names=['Checklist đăng bài','Lịch sử đã đăng','Lịch đăng bài','Kho nội dung','Tìm nội dung','Báo cáo','Tài khoản & trang','Cấu hình','Dashboard','Kho ảnh','Kho ý tưởng'],colors=['#dceaff','#dff6ec','#ffeccf','#eee6ff','#fbe1ec','#d8f3fc'],inks=['#3561ad','#04795b','#af6200','#724bc1','#a03973','#126a91']
 const initial=[]
 let data=[],tab=8,day='',busy=false,timer,zone='Asia/Ho_Chi_Minh',selected='',query='',group='',period=7
 const uid=()=>crypto.randomUUID(), by=id=>data.find(r=>r.id===id),list=t=>data.filter(r=>r.type===t),pages=()=>list('page').filter(p=>!p.hidden)
@@ -335,9 +390,12 @@ function say(s,duplicate=false){
  ;(panel.open?panel:document.body).append(toast)
  toast.className=duplicate?'duplicate':''
  if(s?.quickLog){
-   const id=s.quickLog
+   const id=s.quickLog,entry=by(id),page=by(entry.pid)
+   const tally=logs().filter(x=>x.pid===entry.pid&&x.at.startsWith(entry.at.slice(0,10))).length
+   const tile=[...root.querySelectorAll('[data-round]')].find(x=>x.dataset.round===entry.pid)
+   tile?.classList.add('freshLog')
    toast.className='quickUndo'
-   toast.innerHTML='<span>✓ Đã cộng 1 bài · '+esc(s.name)+'</span><button type="button">Hoàn tác</button>'
+   toast.innerHTML='<span>✓ '+esc(s.name)+' · '+tally+(page?.target?' / '+page.target:'')+' bài · '+entry.at.slice(11)+'</span><button type="button">Hoàn tác</button>'
    toast.querySelector('button').onclick=()=>{
      if(busy)return
      const r=by(id)
@@ -425,18 +483,34 @@ const opt=(v,t,s)=>'<option value="'+esc(v)+'" '+(s===v?'selected':'')+'>'+esc(t
 const pageOpts=(history=false)=>(history?list('page'):pages()).map(p=>[p.id,p.name+(p.hidden?' (đã khóa)':'')])
 const btn=(txt,act,cls='')=>'<button class="'+cls+'" onclick="'+act+'">'+txt+'</button>',empty=t=>'<div class="empty">'+t+'</div>'
 const field=(label,id,v='',type='text',attrs='')=>'<label>'+label+'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>',val=id=>el(id)?.value.trim()||''
-const person=(p,compact=false)=>{let n=list('page').indexOf(p)%6;return '<span class="person"><span class="av" style="background:'+colors[n]+';color:'+inks[n]+'">'+esc(p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</span><span>'+esc(p.name)+(!compact&&p.name!==p.account?'<br><small>'+esc(p.account)+'</small>':'')+'</span></span>'}
+const person=(p,compact=false)=>{let n=list('page').indexOf(p)%6;return '<span class="person">'+pageIcon(p.avatar, '<span class="av" style="background:'+colors[n]+';color:'+inks[n]+'">'+esc(p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</span>')+'<span>'+esc(p.name)+(!compact&&p.name!==p.account?'<br><small>'+esc(p.account)+'</small>':'')+'</span></span>'}
 function render(){
  syncRefreshNeeded=false
- el('side').innerHTML='<div class="brand"><span class="logo">'+ico(0)+'</span>Sổ đăng bài</div>'+btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard','go(8)',tab===8?'on':'')+[0,1,2,3,9,4,5,6,7].map(i=>([0,3,6].includes(i)?'<small>'+({0:'CÔNG VIỆC',3:'NỘI DUNG',6:'QUẢN LÝ'})[i]+'</small>':'')+btn((i===9?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M4 19l5-5 3 3 5-6 4 5"/></svg>':ico(i))+names[i],'go('+i+')',i===tab?'on':'')).join('')+'<div class="foot">'+btn(currentBridge()?'API Apps Script':'Kết nối Apps Script','go(7)')+btn(ico(8)+'Giao diện sáng / tối','theme()')+'<div>● <span id="sheetBadge">'+(cloud?'Google Sheets':currentBridge()?(zStatus().startsWith('Đã đồng bộ')?'Google Sheets ✓':'Chờ đồng bộ'):'Lưu trên trình duyệt')+'</span>'+'</div></div>'
- el('title').textContent=names[tab];el('sub').textContent=['Chọn tên trang để dán nội dung hoặc ghi nhận bài đã đăng.','Tra cứu các lần xác nhận theo ngày đăng.','Theo dõi lịch dự kiến theo giờ của từng trang.','Lưu bài để dùng lại trên nhiều trang.','Tra cứu trong kho hoặc mở nguồn tham khảo.','Tổng hợp số bài đã xác nhận.','Thêm và phân nhóm các trang của bạn.','Quản lý danh mục và dữ liệu.','Tổng quan đăng bài · Chọn cột trên biểu đồ để xem từng ngày.','Sao chép ảnh để đăng. Bấm Đã đăng để xóa ảnh khỏi kho.'][tab]
+ el('side').innerHTML='<div class="brand"><span class="logo">'+ico(0)+'</span>Sổ đăng bài</div>'+btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard','go(8)',tab===8?'on':'')+[0,1,2,3,9,10,4,5,6,7].map(i=>([0,3,6].includes(i)?'<small>'+({0:'CÔNG VIỆC',3:'NỘI DUNG',6:'QUẢN LÝ'})[i]+'</small>':'')+btn((i===10?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 17C9 14 5 14 5 9a7 7 0 1114 0c0 5-4 5-4 8zM9 20h6m-5 3h4"/></svg>':i===9?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M4 19l5-5 3 3 5-6 4 5"/></svg>':ico(i))+names[i],'go('+i+')',i===tab?'on':'')).join('')+'<div class="foot">'+btn(currentBridge()?'API Apps Script':'Kết nối Apps Script','go(7)')+btn(ico(8)+'Giao diện sáng / tối','theme()')+'<div>● <span id="sheetBadge">'+(cloud?'Google Sheets':currentBridge()?(zStatus().startsWith('Đã đồng bộ')?'Google Sheets ✓':'Chờ đồng bộ'):'Lưu trên trình duyệt')+'</span>'+'</div></div>'
+ el('title').textContent=names[tab];el('sub').textContent=['Chọn tên trang để dán nội dung hoặc ghi nhận bài đã đăng.','Tra cứu các lần xác nhận theo ngày đăng.','Theo dõi lịch dự kiến theo giờ của từng trang.','Lưu bài để dùng lại trên nhiều trang.','Tra cứu trong kho hoặc mở nguồn tham khảo.','Tổng hợp số bài đã xác nhận.','Thêm và phân nhóm các trang của bạn.','Quản lý danh mục và dữ liệu.','Tổng quan đăng bài · Chọn cột trên biểu đồ để xem từng ngày.','Sao chép ảnh để đăng. Bấm Đã đăng để xóa ảnh khỏi kho.','Lưu chữ và ảnh tham khảo theo nhóm và chủ đề ngách.'][tab]
  let d=day||today()
  el('dates').innerHTML=(tab<3||tab===8)?'<div class="row navdate">'+btn(ico(13),"dateSet(shift(\'"+d+"\',-1))")+'<input aria-label="Ngày xem" type="date" value="'+d+'" onchange="dateSet(this.value)">'+btn(ico(14),"dateSet(shift(\'"+d+"\',1))")+'</div>'+btn('Hôm nay',"dateSet(\'\')",day?'':'green'):''
  if(tab===0||tab===8)el('dates').innerHTML+=btn(ico(11)+'Đăng nhanh','fastPost()','main')
- ;[home,historyView,schedule,library,searchView,report,accounts,settings,dashboard,gallery][tab]()
+ ;[home,historyView,schedule,library,searchView,report,accounts,settings,dashboard,gallery,ideas][tab]()
 }
 function theme(){localStorage.mode=document.body.classList.toggle('dark')?'dark':'light'}
 let dashPeriod=7,onlyMissing=false
+let roundMinute=''
+function roundGap(){return by('dailyGoals')?.gapMinutes??60}
+function roundProgress(rows,current,now,gap){
+ for(const r of rows){
+   const age=Math.max(0,Math.floor(now/60000)-Math.floor(r.lastPost/60000))
+   r.wait=current&&r.count&&r.left?Math.max(0,gap-age):0
+   r.rank=!r.p.target?2:!r.left?3:r.wait?1:0
+   r.status=!r.p.target?'Chưa đặt mục tiêu':!r.left?'✓ Hoàn thành':!r.count?'Chưa đăng':!current?'Đã đăng':r.wait?(age<5?'Vừa đăng · ':'')+'Chờ '+r.wait+' phút':'Có thể đăng tiếp'
+ }
+ rows.sort((a,b)=>Math.max(1,a.rank)-Math.max(1,b.rank)||a.count-b.count||(a.lastPost||0)-(b.lastPost||0)||(a.tie||0)-(b.tie||0))
+}
+function roundMeter(count,goal){
+ if(!goal)return ''
+ if(goal>12)return '<span class="cardTrack"><i style="width:'+Math.min(100,100*count/goal)+'%"></i></span>'
+ return '<span class="steps" aria-hidden="true">'+Array.from({length:goal},(_,i)=>'<i class="'+(i<count?'filled':'')+'"></i>').join('')+'</span>'
+}
 function dashStats(d,n){
  const ps=pages(),byPage=new Map(ps.map(p=>[p.id,{p,count:0}]))
  const days=Array.from({length:n},(_,i)=>shift(d,i-n+1)),counts=new Map(days.map(k=>[k,0]))
@@ -445,7 +519,7 @@ function dashStats(d,n){
    const page=byPage.get(record.pid),date=record.at.slice(0,10)
    if(!page||!counts.has(date))continue
    counts.set(date,counts.get(date)+1)
-   if(date===d){page.count++;page.lastPost=Math.max(page.lastPost||0,Number(record.created)||Date.parse(record.at+'+07:00')||1);if(recent.length<6)recent.push(record)}
+   if(date===d){page.count++;const at=Date.parse(record.at+'+07:00'),tie=Number(record.created)||0;if(!page.lastPost||at>page.lastPost||at===page.lastPost&&tie>page.tie){page.lastPost=at;page.tie=tie;page.hhmm=record.at.slice(11)};if(recent.length<6)recent.push(record)}
  }
  const positions=new Map(checkPages().map((p,i)=>[p.id,i]))
  const rows=[...byPage.values()].sort((a,b)=>(a.lastPost||0)-(b.lastPost||0)||positions.get(a.p.id)-positions.get(b.p.id))
@@ -460,6 +534,7 @@ function dashStats(d,n){
    else if(r.count)partial++
    else waiting++
  }
+ roundProgress(rows,d===today(),vnNow(),roundGap())
  const unset=ps.length-met-partial-waiting
  return {rows,target,done,met,partial,waiting,unset,recent,counts,total:counts.get(d),missing:target-done}
 }
@@ -515,25 +590,28 @@ function pendingTop(s,d){
    const open=plan?call('sendPlan',r.id):call('usePost',r.id)
    return '<div class="todoLine"><div><b>'+esc(plan?p?.name||'Chọn trang khi đăng':'Chưa dùng')+'</b><br><small class="'+(late?'dueLate':'')+'">'+info+'</small></div><div class="todoText"><small>'+esc(r.topic||p?.topic||'')+'</small><div>'+esc(r.body||r.note||(r.photoId?'Bài có ảnh':'Chưa nhập nội dung'))+'</div></div><div class="row">'+photoButton(r)+(r.body?btn('Sao chép',call('copyText',r.id)):'')+btn(plan?'Đăng':'Chọn trang',open,'main')+removeButton(r)+'</div></div>'
  }
- const cards=tracked.filter(r=>!onlyMissing||r.left).map(({p,count,left})=>{
+ const cards=tracked.filter(r=>!onlyMissing||r.left).map(({p,count,left,status,hhmm},idx)=>{
    const action="pendingTap(event,'"+p.id+"'"
    const goal=Number(p.target)||0
    const state=!goal?'Đặt mục tiêu':left?'Thiếu '+left:count>goal?'Vượt '+(count-goal):'Đã đạt'
    const detail=[p.account!==p.name?p.account:'',p.topic,scheduled.has(p.id)?'Có lịch':''].filter(Boolean).join(' · ')
    const personLabel=person(p,true)
-   const meter='<span class="dbNum">'+count+' <small>/ '+(goal||'—')+'</small></span>'+(goal?'<span class="cardTrack"><i style="width:'+Math.min(100,100*count/goal)+'%"></i></span>':'')
-   return '<div class="dbRow '+(goal&&!left?'met':count?'partial':'')+'">'+
-    '<button class="dbName" title="'+esc([p.name,detail].filter(Boolean).join(' · '))+'" onclick="'+action+')">'+personLabel+(detail?'<small>'+esc(detail)+'</small>':'')+'</button>'+
-    '<button class="dbMeter" aria-label="Lịch sử '+esc(p.name)+' · '+count+' bài" onclick="dashOpen(1,\''+p.id+'\')">'+meter+'</button>'+
-    (goal?'<span class="dbChip">'+state+'</span>':btn(state,call('editPage',p.id),'flat dbSet'))+
-    '<button class="dbAdd" aria-label="Ghi nhận 1 bài cho '+esc(p.name)+'" title="Ghi nhận ngay theo giờ hiện tại" onclick="'+action+',true)">+1</button></div>'
+   const meter='<span class="dbNum">'+count+' <small>/ '+(goal||'—')+'</small></span>'+roundMeter(count,goal)
+   const tone=!goal?'unset':!left?'complete':count?'started':'new'
+   return '<tr data-round="'+esc(p.id)+'" class="'+tone+'">'+
+    '<td>'+(idx+1)+'</td><td><button class="dbName" title="'+esc([p.name,detail].filter(Boolean).join(' · '))+'" onclick="'+action+')"><i aria-hidden="true"></i><span>'+personLabel+(detail?'<small>'+esc(detail)+'</small>':'')+'</span></button></td>'+
+    '<td><button class="dbMeter" title="'+esc(status+' · '+state)+'" aria-label="Lịch sử '+esc(p.name)+' · '+count+' bài · '+esc(status)+'" onclick="dashOpen(1,\''+p.id+'\')">'+meter+'</button>'+(!goal?btn('Đặt mục tiêu',call('editPage',p.id),'flat dbSet'):'')+'</td>'+
+    '<td>'+(hhmm||'Chưa đăng')+(hhmm&&goal?'<small>'+status+'</small>':'')+'</td>'+
+    '<td><button class="dbAdd" aria-label="Ghi nhận 1 bài cho '+esc(p.name)+'" onclick="'+action+',true)">+1</button></td></tr>'
  }).join('')
+ const progressTable=cards?'<table aria-label="Tiến độ từng trang"><thead><tr><th scope="col">STT</th><th scope="col">Trang</th><th scope="col">Tiến độ</th><th scope="col">Đăng gần nhất</th><th scope="col" aria-label="Ghi nhận"></th></tr></thead><tbody>'+cards+'</tbody></table>':''
  const tabs='<div class="tabs">'+btn('Tất cả · '+s.rows.length,'onlyMissing=false;dashboard()',onlyMissing?'':'active')+btn('Còn thiếu · '+(s.waiting+s.partial),'onlyMissing=true;dashboard()',onlyMissing?'active':'')+'</div>'
- const pagesBox='<section class="box todoBox dbPages"><div class="bar"><h2>Tiến độ từng trang</h2>'+tabs+'</div><div class="todoPages" id="pageCounts" tabindex="0" role="region" aria-label="Tiến độ từng trang">'+(cards||empty(s.rows.length?'Không có trang nào thiếu chỉ tiêu.':'Chưa có trang hoạt động.'))+'</div><div class="dbFoot"><small>Nhấp đúp tên trang hoặc bấm +1 để ghi bài ngay.</small><div class="row">'+btn('Thêm trang','editPage()','flat')+btn('Checklist '+ico(14),'dashOpen(0)','flat')+'</div></div></section>'
+ const pagesBox='<section class="box todoBox dbPages"><div class="bar"><h2>Tiến độ từng trang</h2>'+tabs+'</div><div class="todoPages" id="pageCounts" tabindex="0" role="region" aria-label="Tiến độ từng trang">'+(progressTable||empty(s.rows.length?'Không có trang nào thiếu chỉ tiêu.':'Chưa có trang hoạt động.'))+'</div><div class="dbFoot"><small>Giờ Việt Nam · Nhấp đúp tên trang hoặc bấm +1.</small><div class="row">'+btn('Thêm trang','editPage()','flat')+btn('Checklist '+ico(14),'dashOpen(0)','flat')+'</div></div></section>'
  const queue='<section class="box dbQueue"><div class="bar"><h2>Bài chờ đăng <span class="dbBadge">'+items.length+'</span></h2>'+btn('Lịch đăng '+ico(14),'dashOpen(2)','flat')+'</div><div class="todoList" tabindex="0" role="region" aria-label="Bài chờ đăng">'+(items.length?items.map(line).join(''):'<div class="dbEmpty">'+ico(9)+'<b>Không còn bài chờ</b><small>Thêm nội dung để chuẩn bị cho lần đăng tới.</small>'+btn('Mở kho nội dung','go(3)','green')+'</div>')+'</div></section>'
  return pagesBox+queue
 }
 function dashboard(){
+ roundMinute=clock()
  const scrolls=[...root.querySelectorAll('.todoPages,.todoList,.dashRows')].map(x=>x.scrollTop)
  const d=day||today(),s=dashStats(d,dashPeriod)
  const recent=s.recent.map(r=>'<button class="latest" onclick="compose(\''+r.pid+'\',\''+r.id+'\')"><span>'+r.at.slice(11)+'</span>'+esc(r.name)+'<p>'+esc(r.body||'Không lưu nội dung')+'</p></button>').join('')
@@ -979,7 +1057,7 @@ function fastPost(){
  if(!pagesNow.length){openPanel('Đăng nhanh','<p>Chưa có trang hoạt động.</p><hr>'+btn('Thêm trang','editPage()','main'));return}
  const topicLabel=p=>p.topic?.trim()||'Chưa gán'
  const choices=pagesNow.map(p=>[p.id,p.name+' — '+topicLabel(p)+(p.account&&p.name!==p.account?' · '+p.account:'')])
- openPanel('Đăng nhanh','<form id="entry" class="quickEntry"><div class="quickLabel"><label for="fastPage">Trang đăng</label><span class="green" id="fastTopic" role="status" hidden></span></div>'+choose('fastPage',choices,'','Chọn trang đăng').replace('<select ','<select required ')+'<div class="quickLabel"><label for="body">Nội dung <span>(tùy chọn)</span></label><button type="button" id="fastPaste">Dán nội dung</button></div><textarea id="body" rows="3" placeholder="Nhập hoặc dán bài để kiểm tra trùng…" aria-describedby="dup"></textarea><div class="warn" id="dup" aria-live="polite"></div><button id="fastSave" class="main" type="submit">Xác nhận đã đăng</button></form>')
+ openPanel('Đăng nhanh','<form id="entry" class="quickEntry"><div class="quickLabel"><label for="fastPage"><span id="fastPic"></span>Trang đăng</label><span class="green" id="fastTopic" role="status" hidden></span></div>'+choose('fastPage',choices,'','Chọn trang đăng').replace('<select ','<select required ')+'<div class="quickLabel"><label for="body">Nội dung <span>(tùy chọn)</span></label><button type="button" id="fastPaste">Dán nội dung</button></div><textarea id="body" rows="3" placeholder="Nhập hoặc dán bài để kiểm tra trùng…" aria-describedby="dup"></textarea><div class="warn" id="dup" aria-live="polite"></div><button id="fastSave" class="main" type="submit">Xác nhận đã đăng</button></form>')
  const form=el('entry'),input=el('body'),page=el('fastPage'),submit=el('fastSave'),paste=el('fastPaste')
  mountPhoto(form)
  const check=watchHistory(form,null)
@@ -991,9 +1069,11 @@ function fastPost(){
    resetPrompt()
    const selectedPage=pagesNow.find(p=>p.id===page.value)
    const hint=el('fastTopic')
+   el('fastPic').innerHTML=pageIcon(selectedPage?.avatar)
    hint.hidden=!selectedPage
    hint.textContent=selectedPage?'Chủ đề · '+topicLabel(selectedPage):''
  }
+ page.onchange()
  paste.onclick=pasteText
  form.onsubmit=async event=>{
    event.preventDefault()
@@ -1053,12 +1133,12 @@ function removeButton(r){
 }
 function removeItem(id){
  const r=by(id),dlg=el('removeDialog')
- const target={plan:'lịch đăng',log:'ghi nhận đã đăng',post:'bài trong kho',source:'nguồn tham khảo'}[r?.type]
+ const target={plan:'lịch đăng',log:'ghi nhận đã đăng',post:'bài trong kho',source:r?.kind==='idea'?'ý tưởng':'nguồn tham khảo'}[r?.type]
  if(!target||busy)return say('Vui lòng kiểm tra lại danh sách.')
  el('removeTitle').textContent='Gỡ '+target+'?'
  el('removeName').textContent=[r.name,r.at?.replace('T',' '),r.topic].filter(Boolean).join(' · ')
  el('removeBody').textContent=String(r.body||r.note||r.url||'').slice(0,230)
- el('removeInfo').textContent=r.type==='plan'?'Lịch sẽ biến mất khỏi Checklist, Dashboard và lịch chờ. Bài trong kho và lịch sử đã đăng được giữ nguyên.':r.type==='log'?'Ghi nhận này sẽ được gỡ khỏi lịch sử và thống kê. Bài trên Facebook vẫn giữ nguyên.':r.type==='post'?'Bài này sẽ được gỡ khỏi kho nội dung. Lịch và lịch sử đã đăng vẫn được giữ.':'Nguồn này sẽ được gỡ khỏi danh sách tham khảo.'
+ el('removeInfo').textContent=r.type==='plan'?'Lịch sẽ biến mất khỏi Checklist, Dashboard và lịch chờ. Bài trong kho và lịch sử đã đăng được giữ nguyên.':r.type==='log'?'Ghi nhận này sẽ được gỡ khỏi lịch sử và thống kê. Bài trên Facebook vẫn giữ nguyên.':r.type==='post'?'Bài này sẽ được gỡ khỏi kho nội dung. Lịch và lịch sử đã đăng vẫn được giữ.':r.kind==='idea'?'Ý tưởng này sẽ được gỡ khỏi kho.':'Nguồn này sẽ được gỡ khỏi danh sách tham khảo.'
  el('removeYes').onclick=()=>{
   if(busy)return
   dlg.close()
@@ -1102,7 +1182,7 @@ function usePost(id){
   el('stockCount').textContent=filtered.length+' / '+listNow.length+' trang · '+fmt(today())
   box.innerHTML=filtered.map(p=>{
    const count=onDay(p).length
-   return '<div class="stockChoice"><button class="stockAdd" data-plus="'+p.id+'"><span><b>'+esc(p.name)+'</b><small>'+esc([p.topic||'Chưa gán chủ đề',p.account!==p.name?p.account:''].filter(Boolean).join(' · '))+'</small>'+(used(p)?'<small class="dueLate">Đã dùng bài này</small>':'')+'</span><span>'+count+' / '+(p.target||'—')+' <strong>+1</strong></span></button><button class="flat" data-edit="'+p.id+'">Soạn</button></div>'
+   return '<div class="stockChoice"><button class="stockAdd" data-plus="'+p.id+'">'+pageIcon(p.avatar)+'<span><b>'+esc(p.name)+'</b><small>'+esc([p.topic||'Chưa gán chủ đề',p.account!==p.name?p.account:''].filter(Boolean).join(' · '))+'</small>'+(used(p)?'<small class="dueLate">Đã dùng bài này</small>':'')+'</span><span>'+count+' / '+(p.target||'—')+' <strong>+1</strong></span></button><button class="flat" data-edit="'+p.id+'">Soạn</button></div>'
   }).join('')||empty('Không tìm thấy trang phù hợp.')
  }
  input.oninput=draw
@@ -1378,8 +1458,70 @@ function postForm(id){
 function searchView(){
  root.innerHTML='<div class="box pad"><div class="row">'+choose('pick',pageOpts(),'','Chọn trang')+'<input id="q" style="flex:1;min-width:180px" placeholder="Nhập từ khóa…"></div><hr><div id="sources" class="row"></div></div><div class="bar"><h2>Nguồn tham khảo</h2>'+btn('+ Thêm nguồn','newSource()')+'</div><div id="refs"></div><h2>Kết quả trong kho</h2><div id="results"></div>'
  el('pick').onchange=()=>{let p=by(val('pick'));el('q').value=p?.keyword||p?.topic||'';el('q').oninput()}
- el('q').oninput=()=>{let q=encodeURIComponent(val('q'));el('sources').innerHTML=Object.entries({Google:'https://www.google.com/search?q=',Ảnh:'https://www.google.com/search?tbm=isch&q=',Facebook:'https://www.facebook.com/search/posts/?q=',Reddit:'https://www.reddit.com/search/?q=',Pinterest:'https://www.pinterest.com/search/pins/?q=',YouTube:'https://www.youtube.com/results?search_query=',TikTok:'https://www.tiktok.com/search?q=',Trends:'https://trends.google.com/trends/explore?geo=US&q='}).map(([t,u])=>link(u+q,t+' ↗')).join('');el('results').innerHTML=list('post').filter(x=>match(x,val('q'))).map(card).join('')||empty('Không có bài phù hợp.');el('refs').innerHTML=list('source').filter(x=>!x.pid||!val('pick')||x.pid===val('pick')).map(x=>'<article class="bar">'+link(x.url,x.name+' ↗')+btn('Gỡ',call('removeItem',x.id))+'</article>').join('')||empty('Chưa lưu nguồn.')};el('q').oninput()
+ el('q').oninput=()=>{let q=encodeURIComponent(val('q'));el('sources').innerHTML=Object.entries({Google:'https://www.google.com/search?q=',Ảnh:'https://www.google.com/search?tbm=isch&q=',Facebook:'https://www.facebook.com/search/posts/?q=',Reddit:'https://www.reddit.com/search/?q=',Pinterest:'https://www.pinterest.com/search/pins/?q=',YouTube:'https://www.youtube.com/results?search_query=',TikTok:'https://www.tiktok.com/search?q=',Trends:'https://trends.google.com/trends/explore?geo=US&q='}).map(([t,u])=>link(u+q,t+' ↗')).join('');el('results').innerHTML=list('post').filter(x=>match(x,val('q'))).map(card).join('')||empty('Không có bài phù hợp.');el('refs').innerHTML=list('source').filter(x=>x.kind!=='idea').filter(x=>!x.pid||!val('pick')||x.pid===val('pick')).map(x=>'<article class="bar">'+link(x.url,x.name+' ↗')+btn('Gỡ',call('removeItem',x.id))+'</article>').join('')||empty('Chưa lưu nguồn.')};el('q').oninput()
 }
+const ideaFilter={q:'',group:'',niche:''}
+const ideaRows=()=>list('source').filter(r=>r.kind==='idea').sort((a,b)=>b.created-a.created)
+const ideaKey=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')
+function ideaNames(rows,k){
+ return [...new Map(rows.map(r=>[norm(r[k]),r[k]])).values()].filter(Boolean).sort((a,b)=>a.localeCompare(b,'vi'))
+}
+function ideaMatch(r,f){
+ return (!f.group||norm(r.category)===norm(f.group))&&(!f.niche||norm(r.niche)===norm(f.niche))&&ideaKey([r.category,r.niche,r.body].join(' ')).includes(ideaKey(f.q))
+}
+let ideaObserver
+function ideas(){
+ const f=ideaFilter,rows=ideaRows(),groups=ideaNames(rows,'category')
+ if(!groups.includes(f.group))f.group=''
+ const niches=ideaNames(rows.filter(r=>!f.group||norm(r.category)===norm(f.group)),'niche')
+ if(!niches.includes(f.niche))f.niche=''
+ root.innerHTML='<div class="ideaFilters"><input id="ideaSearch" type="search" aria-label="Tìm ý tưởng" placeholder="Tìm nội dung, nhóm, ngách…" value="'+esc(f.q)+'">'+choose('ideaGroup',groups,f.group,'Tất cả nhóm')+choose('ideaNiche',niches,f.niche,'Tất cả ngách')+btn('＋ Thêm ý tưởng','editIdea()','main')+'</div><div id="ideaList"></div>'
+ el('ideaSearch').oninput=e=>{f.q=e.target.value;drawIdeas()}
+ el('ideaGroup').setAttribute('aria-label','Nhóm ý tưởng')
+ el('ideaNiche').setAttribute('aria-label','Ngách')
+ el('ideaGroup').onchange=e=>{f.group=e.target.value;f.niche='';ideas()}
+ el('ideaNiche').onchange=e=>{f.niche=e.target.value;drawIdeas()}
+ drawIdeas()
+}
+function drawIdeas(){
+ ideaObserver?.disconnect()
+ const box=el('ideaList'),rows=ideaRows().filter(r=>ideaMatch(r,ideaFilter))
+ box.innerHTML=ideaNames(rows,'category').map(g=>{
+ const items=rows.filter(r=>norm(r.category)===norm(g))
+ return '<h3 style="margin:22px 0 10px">'+esc(g)+' <small> · '+items.length+'</small></h3><div class="ideaGrid">'+items.map(r=>
+ '<div class="box ideaCard">'+(r.photoId?'<button class="ideaPhoto" data-img="'+esc(r.photoId)+'">Xem ảnh</button>':'')+'<div><span class="pill green">'+esc(r.niche)+'</span></div>'+(r.body?'<div class="ideaText">'+esc(r.body)+'</div>':'')+'<div class="row">'+btn('Xem',call('viewIdea',r.id),'green')+btn('Sửa',call('editIdea',r.id))+btn('Gỡ',call('removeItem',r.id),'flat')+'</div></div>').join('')+'</div>'
+ }).join('')||empty(ideaRows().length?'Không tìm thấy ý tưởng. Thử đổi nhóm hoặc ngách.':'Lưu ý tưởng đầu tiên bằng chữ, ảnh hoặc cả hai.')
+ ideaObserver=new IntersectionObserver(entries=>entries.forEach(async entry=>{
+ if(!entry.isIntersecting)return
+ const b=entry.target
+ ideaObserver.unobserve(b)
+ try{const img=new Image();img.alt='Xem ảnh tham khảo';img.src=await photoSrc(b.dataset.img);if(b.isConnected)b.replaceChildren(img)}catch{b.textContent='Chưa tải được ảnh · Thử lại'}
+ }))
+ box.querySelectorAll('[data-img]').forEach(b=>{b.onclick=()=>photoViewer(b.dataset.img);ideaObserver.observe(b)})
+}
+function viewIdea(id){
+ const r=by(id)
+ openPanel('Ý tưởng tham khảo','<h3 style="overflow-wrap:anywhere">'+esc(r.category)+' › '+esc(r.niche)+'</h3><div id="ideaFull"></div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0">'+esc(r.body)+'</p><div class="row">'+photoButton(r)+(r.body?btn('Sao chép chữ',call('copyText',id)):'')+btn('Chỉnh sửa',call('editIdea',id),'main')+'</div>')
+ const holder=el('ideaFull')
+ if(r.photoId)photoSrc(r.photoId).then(src=>{const img=new Image();img.src=src;img.alt='Ảnh tham khảo';img.style='display:block;width:100%;max-height:46vh;object-fit:contain;margin-top:12px';holder.append(img)}).catch(()=>holder.textContent='Chưa tải được ảnh.')
+}
+function editIdea(id){
+ const r=by(id)||{},rows=ideaRows(),f=ideaFilter
+ openPanel(id?'Sửa ý tưởng':'Thêm ý tưởng','<form id="ideaForm">'+field('Nhóm','ideaCat',r.category||f.group,'text','required maxlength="80" list="ideaCats" placeholder="Ví dụ: Hoài niệm Mỹ"')+'<datalist id="ideaCats"></datalist>'+field('Chủ đề ngách','ideaSub',r.niche||f.niche,'text','required maxlength="80" list="ideaSubs" placeholder="Ví dụ: Xe cổ"')+'<datalist id="ideaSubs"></datalist><small>Chọn tên có sẵn hoặc gõ tên mới.</small><label>Nội dung tham khảo<textarea id="ideaBody" maxlength="15000" rows="5" placeholder="Ghi ý tưởng hoặc dán ảnh bằng Ctrl + V">'+esc(r.body)+'</textarea></label><div id="dup"></div><button class="main" style="margin-top:15px">Lưu ý tưởng</button></form>')
+ const form=el('ideaForm'),options=names=>names.map(n=>opt(n,n)).join('')
+ el('ideaCats').innerHTML=options(ideaNames(rows,'category'))
+ function suggestNiches(){el('ideaSubs').innerHTML=options(ideaNames(rows.filter(x=>norm(x.category)===norm(val('ideaCat'))),'niche'))}
+ el('ideaCat').oninput=suggestNiches;suggestNiches()
+ mountPhoto(form,r)
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const category=val('ideaCat'),niche=val('ideaSub'),body=val('ideaBody')
+ if(!category||!niche)return say('Nhập nhóm và chủ đề ngách.')
+ if(!body&&!form.photoId)return say('Thêm chữ hoặc ảnh để lưu ý tưởng.')
+ await save({...r,id:r.id||uid(),type:'source',kind:'idea',name:category+' › '+niche,category,niche,body,photoId:form.photoId||'',created:r.created||vnNow()},()=>{if(tab===10&&!ideaMatch({category,niche,body},f)){Object.assign(f,{q:'',group:'',niche:''});ideas()}},'Đã lưu ý tưởng')
+ }
+}
+
 function newSource(){openPanel('Thêm nguồn','<form id="edit">'+field('Tên nguồn','name','','text','required')+field('Địa chỉ','url','','url','required')+choose('target',pageOpts(),val('pick'),'Mọi trang')+' <button class="main">Lưu</button></form>');el('edit').onsubmit=e=>{e.preventDefault();if(!safe(val('url')))return say('Cần link https hoặc http');save({id:uid(),type:'source',url:val('url'),name:val('name'),pid:val('target')})}}
 
 function report(){
@@ -1411,10 +1553,65 @@ function hidePage(id){
  el('lockConfirm').onclick=apply
 }
 function suggest(){return [['batches','batch'],['groups','group'],['accounts','account']].map(([id,k])=>'<datalist id="'+id+'">'+[...new Set(data.flatMap(r=>r.id==='config'?r[k]||[]:[r[k]]).filter(Boolean))].map(v=>opt(v,v)).join('')+'</datalist>').join('')}
+function pageIcon(url,fallback=''){
+ return typeof url==='string'&&/^data:image\/(jpeg|webp|png);base64,[a-zA-Z0-9+/=]+$/.test(url)?'<img alt="" class="av pagePic" src="'+url+'">':fallback
+}
+function avatarBox(w,h,fill){
+ const scale=fill?128/Math.min(w,h):126/Math.hypot(w,h)
+ return [(128-w*scale)/2,(128-h*scale)/2,w*scale,h*scale]
+}
 function editPage(id,personal=false){
+ let avatar
  let p=by(id)||{id:uid(),type:'page',order:Date.now()}
- openPanel(id?'Cấu hình trang':personal?'Thêm tài khoản':'Thêm trang','<form id="edit">'+field(personal?'Tên tài khoản':'Tên trang','name',p.name,'text','required')+(personal?'':field('Tài khoản quản lý (để trống nếu là trang cá nhân)','account',p.account,'text','list="accounts"'))+field('Nhóm tài khoản','group',p.group,'text','list="groups"')+topicSelect(p.topic)+suggest()+field('Từ khóa tìm kiếm','keyword',p.keyword)+field('Chỉ tiêu riêng (bài/ngày)','target',ownGoal(p)?p.target||0:'','number','min="0" step="1" placeholder="Theo mức chung · '+commonGoal()+'"')+'<small>Để trống để theo mức chung, nhập 0 để tắt.</small>'+field('Link Facebook','url',p.url,'url')+'<p>Múi giờ · Việt Nam (UTC+7)</p><button class="main">Lưu cấu hình</button></form>')
- el('edit').onsubmit=e=>{e.preventDefault();if(!val('name'))return;save({...p,name:val('name'),account:val('account')||val('name'),group:val('group'),topic:val('topic'),keyword:val('keyword'),...goalFields(val('target')),url:val('url'),tz:zone})}
+ openPanel(id?'Cấu hình trang':personal?'Thêm tài khoản':'Thêm trang','<form id="edit"><div class="row avatarEditor"><span id="picView"></span><button type="button" id="picPick"></button><input type="file" style="display:none" id="picFile" accept="image/jpeg,image/png,image/webp"><button type="button" id="picClear">Gỡ ảnh</button></div><small>Ảnh đại diện · Chọn hoặc dán ảnh bằng Ctrl + V</small><div id="picModes" hidden><label for="picMode">Căn ảnh đại diện</label><select id="picMode"><option value="fit">Tự căn · Giữ trọn ảnh</option><option value="fill">Lấp đầy khung · Cắt giữa</option></select></div>'+field(personal?'Tên tài khoản':'Tên trang','name',p.name,'text','required')+(personal?'':field('Tài khoản quản lý (để trống nếu là trang cá nhân)','account',p.account,'text','list="accounts"'))+field('Nhóm tài khoản','group',p.group,'text','list="groups"')+topicSelect(p.topic)+suggest()+field('Từ khóa tìm kiếm','keyword',p.keyword)+field('Chỉ tiêu riêng (bài/ngày)','target',ownGoal(p)?p.target||0:'','number','min="0" step="1" placeholder="Theo mức chung · '+commonGoal()+'"')+'<small>Để trống để theo mức chung, nhập 0 để tắt.</small>'+field('Link Facebook','url',p.url,'url')+'<p>Múi giờ · Việt Nam (UTC+7)</p><button class="main">Lưu cấu hình</button></form>')
+ const form=el('edit'),file=el('picFile'),pick=el('picPick'),clearPic=el('picClear'),preview=el('picView')
+ function showPic(value){
+   avatar=value||''
+   preview.innerHTML=pageIcon(avatar,'<span class="av" style="background:#def5ef;color:#096653">'+esc((p.name||'+')[0])+'</span>')
+   pick.textContent=avatar?'Đổi ảnh':'Chọn ảnh'
+   clearPic.hidden=!avatar
+ }
+ showPic(p.avatar)
+ pick.focus({preventScroll:true})
+ pick.onclick=()=>file.click()
+ const modes=el('picModes'),mode=el('picMode')
+ let sourcePic
+ function paintPic(){
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=128
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,128,128)
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(sourcePic,...avatarBox(sourcePic.width,sourcePic.height,mode.value==='fill'))
+   showPic(canvas.toDataURL('image/jpeg',0.86))
+ }
+ mode.onchange=paintPic
+ clearPic.onclick=()=>{sourcePic=null;modes.hidden=true;showPic('')}
+ file.onchange=()=>{readPic(file.files[0]);file.value=''}
+ form.addEventListener('paste',e=>{
+   const img=e.clipboardData?.files[0]
+   if(img?.type.startsWith('image/')){e.preventDefault();readPic(img)}
+ })
+ async function readPic(img){
+   if(!img||form.processingImage)return
+   if(!/^image\/(png|jpeg|webp)$/.test(img.type)||img.size>15000000)return say('Chọn ảnh PNG, JPG hoặc WebP tối đa 15 MB.')
+   form.processingImage=pick.disabled=clearPic.disabled=true
+   let bitmap
+   try{
+     bitmap=await createImageBitmap(img)
+     const scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height))
+     const copy=document.createElement('canvas')
+     copy.width=Math.max(1,Math.round(bitmap.width*scale))
+     copy.height=Math.max(1,Math.round(bitmap.height*scale))
+     copy.getContext('2d').drawImage(bitmap,0,0,copy.width,copy.height)
+     sourcePic=copy
+     mode.value='fit'
+     modes.hidden=false
+     paintPic()
+   }catch{say('Không đọc được ảnh. Vui lòng chọn ảnh khác.')}
+   finally{bitmap?.close();form.processingImage=pick.disabled=clearPic.disabled=false}
+ }
+ el('edit').onsubmit=e=>{e.preventDefault();if(!val('name'))return;save({...p,avatar,name:val('name'),account:val('account')||val('name'),group:val('group'),topic:val('topic'),keyword:val('keyword'),...goalFields(val('target')),url:val('url'),tz:zone})}
 }
 function topicNames(current=''){
  const names=new Map()
@@ -1640,7 +1837,7 @@ function zValid(url,key){
 }
 let syncRefreshNeeded=false
 function refreshIdleView(){
- if(syncRefreshNeeded&&!panel.open&&!dragging&&!busy&&[0,1,2,5,6,8].includes(tab)&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){syncRefreshNeeded=false;render()}
+ if(syncRefreshNeeded&&!panel.open&&!dragging&&!busy&&[0,1,2,5,6,8,10].includes(tab)&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){syncRefreshNeeded=false;render()}
 }
 window.addEventListener('focusout',()=>setTimeout(refreshIdleView,100))
 panel.addEventListener('close',refreshIdleView)
@@ -1789,7 +1986,7 @@ function goalUpdates(rows,base,values){
  return changed
 }
 function goalPanel(rows){
- return '<form id="goals" class="box pad"><div class="bar"><h2>Chỉ tiêu bài đăng</h2><strong class="pill green" id="goalTotal" aria-live="polite"></strong></div><div class="goalBase"><label for="dailyBase">Mức chung · bài mỗi trang mỗi ngày</label><input id="dailyBase" type="number" min="0" step="1" required value="'+commonGoal()+'"></div><p>Trang mới tự dùng mức chung. Để trống ô riêng để dùng mức chung hoặc nhập 0 để tắt chỉ tiêu.</p><div class="bar"><b>Chỉ tiêu riêng</b><button type="button" id="allCommon">Dùng mức chung cho tất cả</button></div><div class="goalRows">'+rows.map((p,i)=>'<div class="goalLine"><label for="ownGoal'+i+'">'+esc(p.name)+'<small>'+esc([p.hidden?'Đã khóa':'',p.topic,p.account!==p.name?p.account:''].filter(Boolean).join(' · '))+'</small></label><span id="goalHint'+i+'"></span><input id="ownGoal'+i+'" type="number" min="0" step="1" value="'+(ownGoal(p)?Number(p.target||0):'')+'"></div>').join('')+'</div><div class="bar"><small>Trang đã khóa không tính vào tổng.</small><button class="main" type="submit">Lưu chỉ tiêu</button></div></form>'
+ return '<form id="goals" class="box pad"><div class="bar"><h2>Chỉ tiêu bài đăng</h2><strong class="pill green" id="goalTotal" aria-live="polite"></strong></div>'+field('Khoảng cách đăng cùng trang (phút) · 0 để tắt','roundGap',roundGap(),'number','required min="0" step="1" max="1440"')+'<small>Dashboard nhắc thời gian chờ. Bạn vẫn có thể ghi nhận bài đã đăng.</small><div class="goalBase"><label for="dailyBase">Mức chung · bài mỗi trang mỗi ngày</label><input id="dailyBase" type="number" min="0" step="1" required value="'+commonGoal()+'"></div><p>Trang mới tự dùng mức chung. Để trống ô riêng để dùng mức chung hoặc nhập 0 để tắt chỉ tiêu.</p><div class="bar"><b>Chỉ tiêu riêng</b><button type="button" id="allCommon">Dùng mức chung cho tất cả</button></div><div class="goalRows">'+rows.map((p,i)=>'<div class="goalLine"><label for="ownGoal'+i+'">'+esc(p.name)+'<small>'+esc([p.hidden?'Đã khóa':'',p.topic,p.account!==p.name?p.account:''].filter(Boolean).join(' · '))+'</small></label><span id="goalHint'+i+'"></span><input id="ownGoal'+i+'" type="number" min="0" step="1" value="'+(ownGoal(p)?Number(p.target||0):'')+'"></div>').join('')+'</div><div class="bar"><small>Trang đã khóa không tính vào tổng.</small><button class="main" type="submit">Lưu chỉ tiêu</button></div></form>'
 }
 function bindGoals(rows){
  const form=el('goals'),base=el('dailyBase')
@@ -1810,6 +2007,12 @@ function bindGoals(rows){
    e.preventDefault()
    if(!form.reportValidity())return
    const changes=goalUpdates(rows,Number(base.value),inputs.map(i=>i.value))
+   const gapMinutes=Number(val('roundGap'))
+   if(gapMinutes!==roundGap()){
+     const row=changes.find(x=>x.id==='dailyGoals')
+     if(row)row.gapMinutes=gapMinutes
+     else changes.push({...by('dailyGoals'),id:'dailyGoals',type:'settings',dailyTarget:Number(base.value),gapMinutes})
+   }
    if(!changes.length)return say('Chỉ tiêu không thay đổi.')
    return save(changes,null,'Đã lưu chỉ tiêu')
  }
@@ -1857,6 +2060,27 @@ function checkDay(){
  if(panel.open||dragging||busy)return
  const stamp=today()
  if(lastDate&&stamp!==lastDate&&!day&&[0,1,2,5,8].includes(tab))render()
+ if(tab===8&&(!day||day===stamp)&&roundMinute!==clock()&&!waitingCard&&Date.now()>cardCooldown){
+   const prev=el('pageCounts')
+   if(prev){
+     const next=document.createElement('div')
+     next.innerHTML=pendingTop(dashStats(stamp,dashPeriod),stamp)
+     const fresh=next.querySelector('#pageCounts')
+     const focused=document.activeElement
+     const pid=focused.closest('[data-round]')?.dataset.round
+     const top=prev.scrollTop
+     if(fresh.innerHTML!==prev.innerHTML){
+       prev.replaceChildren(...fresh.childNodes)
+       prev.scrollTop=top
+       if(pid){
+         const tile=[...prev.querySelectorAll("[data-round]")].find(x=>x.dataset.round===pid)
+         const selector=['dbAdd','dbMeter','dbSet','dbName'].find(k=>focused.classList.contains(k))
+         tile?.querySelector('.'+selector)?.focus({preventScroll:true})
+       }
+     }
+     roundMinute=clock()
+   }
+ }
  lastDate=stamp
 }
 async function refreshTime(){
