@@ -1920,14 +1920,14 @@ async function syncFull(manual){
 }
 const hourSpecs=[
  ['kehoach','Kế hoạch trong ngày','07:00'],['trua','Trang chưa đăng','12:00'],['tiendo','Tiến độ đăng bài','18:00'],['baocao','Báo cáo cuối ngày','21:00'],['canhbao','Cảnh báo thiếu chỉ tiêu','22:00'],
- ['nhac1','Nhắc đăng lần 1','09:00'],['nhac2','Nhắc đăng lần 2','14:00'],['nhac3','Nhắc đăng lần 3','19:00']
+ ['nhac1','Nhắc đăng lần 1','09:00'],['nhac2','Nhắc đăng lần 2','14:00'],['nhac3','Nhắc đăng lần 3','19:00'],...Array.from({length:9},(_,i)=>['nhac'+(i+4),'Nhắc đăng lần '+(i+4),''])
 ]
 function timePanel(){
  const r=by('zaloHours')
  if(!r?.hours)return '<p>Đang chờ cấu hình giờ từ Google Sheets. Kiểm tra kết nối nếu chưa thấy lịch.</p>'
- return '<form id="hourForm"><p>Chọn tối đa 3 giờ nhắc khi còn trang chưa đăng hoặc thiếu bài.</p>'+[...hourSpecs.slice(5),...hourSpecs.slice(0,5)].map(([k,title,def],i)=>{
+ return '<form id="hourForm"><p>Tối đa 12 giờ nhắc mỗi ngày khi còn thiếu bài. Trên Zalo, gửi /gio để xem lịch hoặc /gio them 16:30 để thêm giờ.</p>'+[...hourSpecs.slice(5),...hourSpecs.slice(0,5)].map(([k,title,def],i)=>{
  const value=r.hours[k],on=value&&value!=='tat'
- return (i===3?'<h3>Kế hoạch và báo cáo</h3>':'')+'<div class="hourLine"><label><input type="checkbox" id="enable_'+k+'" '+(on?'checked':'')+'>'+title+'</label><input aria-label="'+title+'" type="time" required id="time_'+k+'" value="'+esc(on?value:def)+'" '+(on?'':'disabled')+'></div>'
+ return (i===12?'<button type="button" id="addZaloHour">＋ Thêm giờ Zalo</button><h3>Kế hoạch và báo cáo</h3>':'')+'<div class="hourLine"><label><input type="checkbox" id="enable_'+k+'" '+(on?'checked':'')+'>'+title+'</label><input aria-label="'+title+'" type="time" required id="time_'+k+'" value="'+esc(on?value:def)+'" '+(on?'':'disabled')+'></div>'
  }).join('')+'<div class="row"><button class="main">Lưu giờ thông báo</button><button type="button" id="hourCancel">Đặt lại</button></div><p role="status" id="hourFeedback"></p></form>'
 }
 function showHours(){
@@ -1938,9 +1938,25 @@ function showHours(){
  if(!r?.hours)return
  const f=el('hourForm')
  f.oninput=()=>f.dirty=true
+ const extras=hourSpecs.slice(8).map(([k])=>el('enable_'+k))
+ const add=el('addZaloHour')
+ function updateSlots(){
+   extras.forEach(toggle=>toggle.closest('.hourLine').style.display=toggle.checked?'flex':'none')
+   add.disabled=extras.every(toggle=>toggle.checked)
+ }
+ updateSlots()
+ add.onclick=()=>{
+   const toggle=extras.find(t=>!t.checked)
+   if(!toggle)return
+   toggle.checked=true
+   toggle.onchange()
+   const field=el(toggle.id.replace('enable_','time_'))
+   field.value=''
+   field.focus()
+ }
  for(const [k] of hourSpecs){
  const toggle=el('enable_'+k),input=el('time_'+k)
- toggle.onchange=()=>{input.disabled=!toggle.checked;f.dirty=true}
+ toggle.onchange=()=>{input.disabled=!toggle.checked;f.dirty=true;updateSlots()}
  }
  el('hourCancel').onclick=showHours
  f.onsubmit=e=>{
@@ -1957,7 +1973,7 @@ function showHours(){
     }
     hours[k]=t
    }
-   if(hourSpecs.every(([k])=>hours[k]===r.hours[k])){feedback.textContent='Giờ không thay đổi.';return}
+   if(hourSpecs.every(([k])=>hours[k]===(r.hours[k]??'tat'))){feedback.textContent='Giờ không thay đổi.';return}
    return save({...r,hours},null,cloud?'Đã lưu giờ vào Sheets':'Đã lưu giờ trên máy · Chờ Google Sheets xác nhận')
  }
 }
