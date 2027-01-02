@@ -351,6 +351,44 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
 #reminderPanel h3{margin:16px 0 8px}
 #webAlert{position:fixed;bottom:22px;right:16px;z-index:1200;width:min(360px,calc(100vw - 32px));background:var(--card);color:var(--text);padding:18px;border:1px solid var(--line);border-left:5px solid var(--a);border-radius:14px;box-shadow:0 10px 36px #0002;overflow-wrap:anywhere}
 #webAlert p{margin:10px 0}
+</style><style>.worldBox{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:var(--card)}
+.worldTop,.worldTip{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.worldTop h2{font-size:17px}
+.worldTop small:before{content:"";display:inline-block;width:22px;height:6px;background:#10bc82;border-radius:4px;margin-right:6px;vertical-align:middle}
+.worldBox .flat{margin-left:auto;padding:4px;color:var(--a);font-weight:600}
+#worldRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0}
+.worldCity{display:grid;justify-items:center;gap:5px;align-content:start;text-align:center}
+.worldCity+.worldCity{border-left:1px solid var(--line)}
+.worldCity strong{font-size:clamp(13px,1.1vw,17px)}
+.worldCity strong span{color:#db8911;font-size:17px}
+.night strong span{color:var(--sub)}
+.worldCity svg{width:min(90%,clamp(100px,15vh,160px));height:auto;border-radius:50%;color:#13243b;background:#fff;box-shadow:0 2px 8px #1b345513}
+.worldCity.night svg{background:#10223d;color:white}
+.worldCity b{font-size:clamp(16px,1.45vw,23px);font-variant-numeric:tabular-nums}
+.worldCity small{font-size:12px}
+.worldCity.inSlot strong{color:var(--a)}
+#worldRow.compact :is(svg,small){display:none}
+#worldRow.compact{margin:6px 0}
+.worldTip{background:var(--soft);border-radius:9px;padding:5px 10px;gap:5px;color:var(--a);font-weight:600;font-size:13px}
+.worldTip svg{width:16px;height:16px}
+.dbGrid .dbPages,.dbGrid .dbQueue{grid-column:1/-1}
+.dbGrid .dbQueue .todoList{max-height:240px}
+@container(min-width:700px){
+ #pageCounts .dbMeter{display:flex;align-items:center;gap:10px}
+ #pageCounts .steps,#pageCounts .cardTrack{flex:1;margin:0}
+ #pageCounts th:nth-child(3){width:28%}
+ #pageCounts td:nth-child(4) small{display:inline;margin-left:8px}
+ #pageCounts .av{width:31px;height:31px}
+ #pageCounts :is(th,td){padding-block:5px}
+}
+@media(max-width:850px){
+ #worldRow{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
+ .worldCity{flex:0 0 max(125px,20%);scroll-snap-align:start}
+ .worldBox{padding:10px}
+ .worldTop{gap:6px}
+ .worldTop small{order:3;width:100%}
+ .worldTip{font-size:12px}
+}
 </style></head><body>
 <aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><time id="vnTime"></time><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script>
@@ -612,10 +650,88 @@ function pendingTop(s,d){
  }).join('')
  const progressTable=cards?'<table aria-label="Tiến độ từng trang"><thead><tr><th scope="col">STT</th><th scope="col">Trang</th><th scope="col">Tiến độ</th><th scope="col">Đăng gần nhất</th><th scope="col" aria-label="Ghi nhận"></th></tr></thead><tbody>'+cards+'</tbody></table>':''
  const tabs='<div class="tabs">'+btn('Tất cả · '+s.rows.length,'onlyMissing=false;dashboard()',onlyMissing?'':'active')+btn('Còn thiếu · '+(s.waiting+s.partial),'onlyMissing=true;dashboard()',onlyMissing?'active':'')+'</div>'
- const pagesBox='<section class="box todoBox dbPages"><div class="bar"><h2>Tiến độ từng trang</h2>'+tabs+'</div><div class="todoPages" id="pageCounts" tabindex="0" role="region" aria-label="Tiến độ từng trang">'+(progressTable||empty(s.rows.length?'Không có trang nào thiếu chỉ tiêu.':'Chưa có trang hoạt động.'))+'</div><div class="dbFoot"><small>Giờ Việt Nam · Nhấp đúp tên trang hoặc bấm +1.</small><div class="row">'+btn('Giờ nhắc','openReminders()','green')+btn('Thêm trang','editPage()','flat')+btn('Checklist '+ico(14),'dashOpen(0)','flat')+'</div></div></section>'
+ const pagesBox='<section class="box todoBox dbPages"><div class="bar"><h2>Tiến độ từng trang</h2>'+tabs+btn('Giờ nhắc','openReminders()','green')+'</div><div class="todoPages" id="pageCounts" tabindex="0" role="region" aria-label="Tiến độ từng trang">'+(progressTable||empty(s.rows.length?'Không có trang nào thiếu chỉ tiêu.':'Chưa có trang hoạt động.'))+'</div><div class="dbFoot"><small>Giờ Việt Nam · Nhấp đúp tên trang hoặc bấm +1.</small><div class="row">'+btn('Thêm trang','editPage()','flat')+btn('Checklist '+ico(14),'dashOpen(0)','flat')+'</div></div></section>'
  const queue='<section class="box dbQueue"><div class="bar"><h2>Bài chờ đăng <span class="dbBadge">'+items.length+'</span></h2>'+btn('Lịch đăng '+ico(14),'dashOpen(2)','flat')+'</div><div class="todoList" tabindex="0" role="region" aria-label="Bài chờ đăng">'+(items.length?items.map(line).join(''):'<div class="dbEmpty">'+ico(9)+'<b>Không còn bài chờ</b><small>Thêm nội dung để chuẩn bị cho lần đăng tới.</small>'+btn('Mở kho nội dung','go(3)','green')+'</div>')+'</div></section>'
  return pagesBox+queue
 }
+const worldCities=['Việt Nam','New York','Chicago','Denver','Los Angeles']
+const worldFormats=[zone,'America/New_York','America/Chicago','America/Denver','America/Los_Angeles'].map(timeZone=>new Intl.DateTimeFormat('en-GB',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))
+const marketPref=()=>by('worldHours')||{id:'worldHours',type:'settings',city:1,slots:[['07:00','09:00'],['11:00','13:00'],['18:00','22:00']]}
+const worldMin=s=>Number(s.slice(0,2))*60+Number(s.slice(3))
+function worldData(date){
+ return worldFormats.map(f=>{
+ const {day,month,year,hour,minute}=Object.fromEntries(f.formatToParts(date).map(x=>[x.type,x.value]))
+ const h=+hour
+ return {day:year+month+day,label:day+'/'+month,h,m:h*60+Number(minute),time:String(h%12||12).padStart(2,'0')+':'+minute+' '+(h>=12?'PM':'AM')}
+ })
+}
+function worldSlots(m,slots){
+ const active=slots.find(([a,b])=>a<=m&&m<b)
+ return {active:!!active,delta:active?active[1]-m:Math.min(...slots.map(([a])=>(1440+a-m)%1440))}
+}
+function clockDial(){
+ let ticks=''
+ for(let i=0;i<60;i++)ticks+='<path transform="rotate('+i*6+')" d="M0 -51v'+(i%5?2:5)+'" opacity="'+(i%5?.32:.7)+'" stroke="currentColor" stroke-width="'+(i%5?1:1.6)+'"/>'
+ for(let i=1;i<=12;i++)ticks+='<text x="'+39*Math.sin(i*Math.PI/6)+'" y="'+(-39*Math.cos(i*Math.PI/6)+3.5)+'" fill="currentColor" font-size="10" font-weight="600" text-anchor="middle">'+i+'</text>'
+ return '<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="56" fill="none" stroke="#a4b4bf" opacity=".35" stroke-width="4"/><g class="arcs"></g>'+ticks+'<g stroke="currentColor" stroke-linecap="round"><path d="M0 3V-25" stroke-width="4.4"/><path d="M0 4V-36" stroke-width="2.8"/><path d="M0 7V-46" stroke="#0dbb90" stroke-width="1.25"/></g><circle r="2.6" fill="#0dbb90"/></svg>'
+}
+function worldPanel(){
+ const dial=clockDial()
+ return '<section class="box worldBox"><div class="worldTop"><h2>Đồng hồ thế giới</h2><small>Khung giờ ưu tiên</small><button class="flat green" id="foldWorld" onclick="toggleWorld()"></button></div><div id="worldRow">'+worldCities.map(name=>'<div class="worldCity"><strong><span></span>'+name+'</strong>'+dial+'<b></b><small></small></div>').join('')+'</div><div class="worldTip"><span id="worldHint"></span>'+btn(ico(7)+' Cài đặt giờ','worldEdit()','flat')+'</div></section>'
+}
+function toggleWorld(){
+ localStorage.setItem('sb-fold-world',localStorage.getItem('sb-fold-world')==='1'?'0':'1')
+ el('worldRow').dataset.minute=''
+ worldTick()
+}
+function worldTick(){
+ const row=el('worldRow')
+ if(tab!==8||!row?.children?.length)return
+ const date=new Date(vnNow()),minute=String(Math.floor(date.getTime()/60000)),sec=date.getUTCSeconds()
+ if(row.dataset.minute!==minute){
+ row.dataset.minute=minute
+ const pref=marketPref(),slots=pref.slots.map(pair=>pair.map(worldMin)),times=worldData(date)
+ const folded=localStorage.getItem('sb-fold-world')==='1'
+ row.classList.toggle('compact',folded)
+ el('foldWorld').textContent=folded?'Mở rộng ⌄':'Thu gọn ⌃'
+ el('foldWorld').setAttribute('aria-expanded',String(!folded))
+ times.forEach(({h,m,time,day,label},i)=>{
+ const card=row.children[i],night=h<6||h>=18,half=h>=12?720:0
+ card.dataset.m=m
+ card.classList.toggle('night',night)
+ card.querySelector('strong span').textContent=night?'☾ ':'☀ '
+ card.querySelector('b').textContent=time
+ card.querySelector('small').textContent=(day===times[0].day?'Hôm nay':'Hôm qua')+' · '+label
+ card.querySelector('.arcs').innerHTML=i?slots.map(([a,b])=>{
+ const start=Math.max(a-half,0),end=Math.min(b-half,720)
+ return end<=start?'':'<circle r="56" pathLength="720" transform="rotate('+(start/2-90)+')" stroke-dasharray="'+(end-start)+' 720" fill="none" stroke="#10bc82" stroke-width="4"/>'
+ }).join(''):''
+ const state=worldSlots(m,slots)
+ card.classList.toggle('inSlot',!!i&&state.active)
+ if(i===pref.city){
+ const n=state.delta,duration=[n>=60?Math.floor(n/60)+' giờ':'',n%60?n%60+' phút':''].filter(Boolean).join(' ')
+ el('worldHint').textContent=worldCities[i]+(state.active?' còn '+duration+' trong khung ưu tiên':' còn '+duration+' đến khung ưu tiên')
+ }
+ })
+ }
+ if(row.classList.contains('compact'))return
+ for(const card of row.children){
+ const m=Number(card.dataset.m)+sec/60
+ const hands=card.querySelector('svg g:last-of-type').children
+ ;[m/2,m*6,sec*6].forEach((deg,i)=>hands[i].setAttribute('transform','rotate('+deg+')'))
+ }
+}
+function worldEdit(){
+ const pref=marketPref()
+ openPanel('Khung giờ ưu tiên','<form id="worldForm"><label>Thành phố hiển thị đếm ngược'+choose('marketCity',worldCities.slice(1).map((n,i)=>[String(i+1),n]),String(pref.city))+'</label><p>Áp dụng theo giờ địa phương từng thành phố Mỹ. Vòng xanh hiển thị các khung trong buổi AM hoặc PM hiện tại.</p>'+pref.slots.map(([a,b],i)=>'<div class="row" style="flex-wrap:nowrap">'+field('Từ','wa'+i,a,'time','required')+field('Đến','wb'+i,b,'time','required')+'</div>').join('')+'<p>Checklist và lịch nhắc bot vẫn theo giờ Việt Nam.</p><button class="main">Lưu khung giờ</button></form>')
+ el('worldForm').onsubmit=e=>{
+ e.preventDefault()
+ const slots=pref.slots.map((_,i)=>[val('wa'+i),val('wb'+i)]).sort()
+ if(slots.some(([a,b],i)=>a>=b||i&&a<=slots[i-1][1]))return say('Chọn giờ kết thúc sau giờ bắt đầu và để khoảng cách giữa các khung.')
+ save({...pref,slots,city:Number(val('marketCity'))})
+ }
+}
+
 function dashboard(){
  roundMinute=clock()
  const scrolls=[...root.querySelectorAll('.todoPages,.todoList,.dashRows')].map(x=>x.scrollTop)
@@ -623,9 +739,10 @@ function dashboard(){
  const recent=s.recent.map(r=>'<button class="latest" onclick="compose(\''+r.pid+'\',\''+r.id+'\')"><span>'+r.at.slice(11)+'</span>'+esc(r.name)+'<p>'+esc(r.body||'Không lưu nội dung')+'</p></button>').join('')
  const pct=s.target?Math.floor(100*s.done/s.target):0
  const stats=[['Đã đăng',s.total,0,'dashOpen(1)'],['Bài còn thiếu',s.target?s.missing:'—',12,'onlyMissing=true;dashboard()'],['Trang đạt',s.met+' / '+s.rows.length,9,'onlyMissing=false;dashboard()']]
- const strip='<div class="box dbStrip">'+stats.map(([label,v,i,action])=>'<button onclick="'+action+'"><span class="tile">'+ico(i)+'</span><span>'+label+'<b>'+v+'</b></span></button>').join('')+'<button class="dbGoal" onclick="openGoals()" title="Cài đặt chỉ tiêu"><span>Trong chỉ tiêu '+ico(7)+'</span><b>'+(s.target?s.done+' / '+s.target+' bài':'Đặt mục tiêu')+'</b><span class="cardTrack"><i style="width:'+pct+'%"></i></span></button></div>'
+ const strip='<div class="box dbStrip">'+stats.map(([label,v,i,action])=>'<button onclick="'+action+'"><span class="tile">'+ico(i)+'</span><span>'+label+'<b>'+v+'</b></span></button>').join('')+'<button class="dbGoal" onclick="openGoals()" title="Cài đặt chỉ tiêu"><span>Tiến độ '+ico(7)+'</span><b>'+(s.target?pct+'%':'Đặt mục tiêu')+'</b><span class="cardTrack"><i style="width:'+pct+'%"></i></span></button></div>'
  const activity='<section class="box dashPanel"><div class="bar"><h2>Bài gần nhất</h2>'+btn('Lịch sử '+ico(14),'dashOpen(1)','flat')+'</div><div class="dashRows" tabindex="0" role="region" aria-label="Bài gần nhất">'+(recent||empty('Chưa có bài đăng trong ngày.'))+'</div></section>'
- root.innerHTML=strip+'<div class="dash dbGrid">'+pendingTop(s,d)+dashChart(s.counts)+activity+'</div><details class="dbDetail"><summary>Phân bổ chỉ tiêu · '+s.rows.length+' trang hoạt động</summary>'+dashRing(s)+'<small>Bài vượt chỉ tiêu không bù cho trang khác.</small></details>'
+ root.innerHTML=worldPanel()+strip+'<div class="dash dbGrid">'+pendingTop(s,d)+dashChart(s.counts)+activity+'</div><details class="dbDetail"><summary>Phân bổ chỉ tiêu · '+s.rows.length+' trang hoạt động</summary>'+dashRing(s)+'<small>Bài vượt chỉ tiêu không bù cho trang khác.</small></details>'
+ worldTick()
  root.querySelectorAll('.todoPages,.todoList,.dashRows').forEach((x,i)=>x.scrollTop=scrolls[i]||0)
 }
 function orderedPages(){
@@ -2133,6 +2250,7 @@ let lastDate=''
 function checkDay(){
  if(booting||document.hidden)return
  displayTime()
+ worldTick()
  if(panel.open||dragging||busy)return
  checkReminder()
  const stamp=today()
