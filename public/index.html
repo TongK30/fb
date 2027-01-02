@@ -389,6 +389,74 @@ main:has(.dbGrid) #dates button,main:has(.dbGrid) #dates input{padding:8px 11px}
  .worldTop small{order:3;width:100%}
  .worldTip{font-size:12px}
 }
+</style><style>body:has(.dbGrid) #side{background:var(--card);color:var(--ink);border-right:1px solid var(--line);padding:16px 12px;scrollbar-width:thin}
+body:has(.dbGrid) #side :is(.brand,button){color:var(--ink)}
+body:has(.dbGrid) #side button:hover{background:var(--soft)}
+body:has(.dbGrid) #side button.on{background:#087866;color:white}
+body:has(.dbGrid) #side button svg{color:inherit}
+body:has(.dbGrid) #side small{margin:13px 12px 5px;color:var(--sub)}
+body:has(.dbGrid) #side .foot div{color:var(--a);border-color:var(--line)}
+.worldTop #focusBtn{margin:0 0 0 auto;padding:5px 10px;font-size:13px}
+.worldTop #foldWorld{margin:0}
+.dbGrid .dbQueue .todoLine .todoText>div{font-weight:600;overflow-wrap:anywhere}
+.dbGrid .dbQueue .todoText small:not(:empty){display:inline-block;background:var(--soft);color:var(--a);border-radius:6px;padding:2px 7px;margin-bottom:5px}
+.dbGrid .dbPages .bar{flex-wrap:wrap}
+.dbGrid .dbPages h2{margin-right:auto}
+#pageCounts .dbAdd{border:1px solid var(--a);color:var(--a);background:transparent;height:31px}
+#pageCounts .dbAdd:hover{background:#087866;color:white}
+#pageCounts th{z-index:1}
+body.workFocus .dbGrid .dbQueue,body.workFocus .worldTop :is(small,#foldWorld),body.workFocus .worldTip,body.workFocus .dbStrip .tile{display:none}
+body.workFocus .worldBox{padding-block:6px}
+body.workFocus .dbStrip{padding-block:4px}
+body.workFocus .dbStrip b{font-size:16px}
+@media(min-width:961px){
+ body.workFocus #side{width:66px;padding:12px 7px}
+ body.workFocus main{margin-left:66px}
+ body.workFocus #side :is(.brand,button){font-size:0;justify-content:center;margin-inline:0;gap:0;padding:10px 0}
+ body.workFocus #side :is(small,.foot){display:none}
+}
+@media(min-width:771px) and (min-height:510px){
+ body main:has(.dbGrid){padding:0 16px;max-width:none;height:100dvh}
+ body main:has(.dbGrid) header{padding:8px 0;min-height:56px}
+ main #content:has(.dbGrid){display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:8px 0 12px;overflow:hidden;scrollbar-gutter:auto;grid-template-columns:minmax(0,1fr)}
+ #content .dbGrid{grid-template-columns:minmax(0,2fr) minmax(270px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;min-height:0}
+ #content .dbGrid :is(.dbPages,.dbQueue){grid-column:auto;min-height:0;overflow:hidden}
+ #content .dbGrid :is(.todoPages,.todoList){min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
+ #content .dbGrid :is(.bar,.dbFoot){flex:none;padding:7px 12px;min-height:0}
+ #content .dbGrid .dbFoot{padding-block:2px}
+ #content .dbStrip{margin:0;padding-block:7px}
+ #content .worldBox{padding:8px 14px;margin:0}
+ #content #worldRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0;overflow:visible}
+ #content .worldCity{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-content:center;padding-inline:6px;justify-items:start;text-align:left}
+ #content .worldCity svg{grid-area:1/1/4/2;width:clamp(50px, min(6.2vw,10dvh),98px);align-self:center}
+ #content .worldCity :is(b,small,strong){grid-column:2;white-space:nowrap}
+ #content .worldCity b{font-size:clamp(14px,1.2vw,19px)}
+ #content .worldCity small{font-size:11px}
+ #content .worldCity strong{font-size:clamp(12px,1vw,16px)}
+ #content #worldRow.compact .worldCity{display:flex;flex-wrap:wrap;justify-content:center}
+ #content .worldTip{padding-block:1px}
+ body.workFocus #content .dbGrid{grid-template-columns:100%}
+}
+@media(min-width:771px) and (max-width:1200px){
+ #content .worldCity svg{width:46px}
+ #content .worldCity strong span{display:none}
+ #content .worldCity{padding-inline:2px;gap:0 3px}
+ #content .dbGrid .bar{gap:4px}
+ #content .dbGrid .dbPages .bar button{font-size:11px;padding:6px}
+}
+@media(min-width:771px) and (max-height:675px){
+ #content .worldCity svg{max-width:48px}
+ #content .worldTip,#content .dbGrid .dbFoot{display:none}
+ #content .dbStrip b{font-size:16px}
+ #content #worldRow{margin:2px 0}
+ #content .worldBox{padding-block:4px}
+}
+@media(max-width:770px){
+ #content .worldTop small{display:none}
+ #content .worldTop h2{font-size:14px}
+ #content .worldTop button{font-size:12px}
+ #content .dbGrid{grid-template-columns:100%}
+}
 </style></head><body>
 <aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><time id="vnTime"></time><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script>
@@ -528,9 +596,16 @@ const pageOpts=(history=false)=>(history?list('page'):pages()).map(p=>[p.id,p.na
 const btn=(txt,act,cls='')=>'<button class="'+cls+'" onclick="'+act+'">'+txt+'</button>',empty=t=>'<div class="empty">'+t+'</div>'
 const field=(label,id,v='',type='text',attrs='')=>'<label>'+label+'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>',val=id=>el(id)?.value.trim()||''
 const person=(p,compact=false)=>{let n=list('page').indexOf(p)%6;return '<span class="person">'+pageIcon(p.avatar, '<span class="av" style="background:'+colors[n]+';color:'+inks[n]+'">'+esc(p.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</span>')+'<span>'+esc(p.name)+(!compact&&p.name!==p.account?'<br><small>'+esc(p.account)+'</small>':'')+'</span></span>'}
+const focusedDashboard=()=>tab===8&&localStorage.getItem('sb-work-focus')==='1'
+function switchFocus(){
+ localStorage.setItem('sb-work-focus',focusedDashboard()?'0':'1')
+ render()
+}
 function render(){
+ document.body.classList[focusedDashboard()?'add':'remove']('workFocus')
  syncRefreshNeeded=false
  el('side').innerHTML='<div class="brand"><span class="logo">'+ico(0)+'</span>Sổ đăng bài</div>'+btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Dashboard','go(8)',tab===8?'on':'')+[0,1,2,3,9,10,4,5,6,7].map(i=>([0,3,6].includes(i)?'<small>'+({0:'CÔNG VIỆC',3:'NỘI DUNG',6:'QUẢN LÝ'})[i]+'</small>':'')+btn((i===10?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 17C9 14 5 14 5 9a7 7 0 1114 0c0 5-4 5-4 8zM9 20h6m-5 3h4"/></svg>':i===9?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M4 19l5-5 3 3 5-6 4 5"/></svg>':ico(i))+names[i],'go('+i+')',i===tab?'on':'')).join('')+'<div class="foot">'+btn(currentBridge()?'API Apps Script':'Kết nối Apps Script','go(7)')+btn(ico(8)+'Giao diện sáng / tối','theme()')+'<div>● <span id="sheetBadge">'+(cloud?'Google Sheets':currentBridge()?(zStatus().startsWith('Đã đồng bộ')?'Google Sheets ✓':'Chờ đồng bộ'):'Lưu trên trình duyệt')+'</span>'+'</div></div>'
+ if(focusedDashboard())el('side').querySelectorAll('button').forEach(b=>{b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)})
  el('title').textContent=names[tab];el('sub').textContent=['Chọn tên trang để dán nội dung hoặc ghi nhận bài đã đăng.','Tra cứu các lần xác nhận theo ngày đăng.','Theo dõi lịch dự kiến theo giờ của từng trang.','Lưu bài để dùng lại trên nhiều trang.','Tra cứu trong kho hoặc mở nguồn tham khảo.','Tổng hợp số bài đã xác nhận.','Thêm và phân nhóm các trang của bạn.','Quản lý danh mục và dữ liệu.','Tổng quan đăng bài · Chọn cột trên biểu đồ để xem từng ngày.','Sao chép ảnh để đăng. Bấm Đã đăng để xóa ảnh khỏi kho.','Lưu chữ và ảnh tham khảo theo nhóm và chủ đề ngách.'][tab]
  let d=day||today()
  el('dates').innerHTML=(tab<3||tab===8)?'<div class="row navdate">'+btn(ico(13),"dateSet(shift(\'"+d+"\',-1))")+'<input aria-label="Ngày xem" type="date" value="'+d+'" onchange="dateSet(this.value)">'+btn(ico(14),"dateSet(shift(\'"+d+"\',1))")+'</div>'+btn('Hôm nay',"dateSet(\'\')",day?'':'green'):''
@@ -590,9 +665,9 @@ function dashChart(counts){
  const ticks=[0,1,2,3,4].map(i=>'<div class="tick" style="bottom:'+i*25+'%"><span>'+i*step+'</span></div>').join('')
  const bars=points.map(([date,n],i)=>{
    const label=fmt(date)+' · '+n+' bài',short=fmt(date).slice(0,5)
-   return '<button class="col" title="'+label+'" aria-label="'+label+'" onclick="'+call('dateSet',date)+'"><i style="height:'+n*25/step+'%;'+(n?'':'background:var(--line)')+'"><b>'+n+'</b></i>'+(!long||[1,8,15,22,28].includes(i)?'<small>'+short+'</small>':'')+'</button>'
+   return '<button class="col" title="'+label+'" aria-label="'+label+'" onclick="'+call('reportDay',date)+'"><i style="height:'+n*25/step+'%;'+(n?'':'background:var(--line)')+'"><b>'+n+'</b></i>'+(!long||[1,8,15,22,28].includes(i)?'<small>'+short+'</small>':'')+'</button>'
  }).join('')
- return '<section class="box"><div class="bar"><div><h2>Số bài theo ngày</h2><small>'+points.reduce((s,x)=>s+x[1],0)+' bài trong '+points.length+' ngày</small></div><div class="tabs">'+[7,30].map(n=>btn(n+' ngày','dashPeriod='+n+';dashboard()',dashPeriod===n?'active':'')).join('')+'</div></div><div class="chart '+(long?'dense':'')+'">'+ticks+bars+'</div></section>'
+ return '<section class="box"><div class="bar"><div><h2>Số bài theo ngày</h2><small>'+points.reduce((s,x)=>s+x[1],0)+' bài trong '+points.length+' ngày</small></div><div class="tabs">'+[7,30].map(n=>btn(n+' ngày','dashPeriod='+n+';report()',dashPeriod===n?'active':'')).join('')+'</div></div><div class="chart '+(long?'dense':'')+'">'+ticks+bars+'</div></section>'
 }
 function dashRing(s){
  const groups=[['Đạt',s.met,'#109880'],['Đang đăng',s.partial,'#e7a33b'],['Chưa đăng',s.waiting,'#ec7669'],['Chưa đặt',s.unset,'#a1b1c7']]
@@ -677,7 +752,7 @@ function clockDial(){
 }
 function worldPanel(){
  const dial=clockDial()
- return '<section class="box worldBox"><div class="worldTop"><h2>Đồng hồ thế giới</h2><small>Khung giờ ưu tiên</small><button class="flat green" id="foldWorld" onclick="toggleWorld()"></button></div><div id="worldRow">'+worldCities.map(name=>'<div class="worldCity"><strong><span></span>'+name+'</strong>'+dial+'<b></b><small></small></div>').join('')+'</div><div class="worldTip"><span id="worldHint"></span>'+btn(ico(7)+' Cài đặt giờ','worldEdit()','flat')+'</div></section>'
+ return '<section class="box worldBox"><div class="worldTop"><h2>Đồng hồ thế giới</h2><small>Khung giờ ưu tiên</small><button id="focusBtn" aria-pressed="'+focusedDashboard()+'" onclick="switchFocus()">⛶ '+(focusedDashboard()?'Thoát tập trung':'Tập trung')+'</button><button class="flat green" id="foldWorld" onclick="toggleWorld()"></button></div><div id="worldRow">'+worldCities.map(name=>'<div class="worldCity"><strong><span></span>'+name+'</strong>'+dial+'<b></b><small></small></div>').join('')+'</div><div class="worldTip"><span id="worldHint"></span>'+btn(ico(7)+' Cài đặt giờ','worldEdit()','flat')+'</div></section>'
 }
 function toggleWorld(){
  localStorage.setItem('sb-fold-world',localStorage.getItem('sb-fold-world')==='1'?'0':'1')
@@ -691,7 +766,7 @@ function worldTick(){
  if(row.dataset.minute!==minute){
  row.dataset.minute=minute
  const pref=marketPref(),slots=pref.slots.map(pair=>pair.map(worldMin)),times=worldData(date)
- const folded=localStorage.getItem('sb-fold-world')==='1'
+ const folded=focusedDashboard()||localStorage.getItem('sb-fold-world')==='1'
  row.classList.toggle('compact',folded)
  el('foldWorld').textContent=folded?'Mở rộng ⌄':'Thu gọn ⌃'
  el('foldWorld').setAttribute('aria-expanded',String(!folded))
@@ -736,12 +811,10 @@ function dashboard(){
  roundMinute=clock()
  const scrolls=[...root.querySelectorAll('.todoPages,.todoList,.dashRows')].map(x=>x.scrollTop)
  const d=day||today(),s=dashStats(d,dashPeriod)
- const recent=s.recent.map(r=>'<button class="latest" onclick="compose(\''+r.pid+'\',\''+r.id+'\')"><span>'+r.at.slice(11)+'</span>'+esc(r.name)+'<p>'+esc(r.body||'Không lưu nội dung')+'</p></button>').join('')
  const pct=s.target?Math.floor(100*s.done/s.target):0
  const stats=[['Đã đăng',s.total,0,'dashOpen(1)'],['Bài còn thiếu',s.target?s.missing:'—',12,'onlyMissing=true;dashboard()'],['Trang đạt',s.met+' / '+s.rows.length,9,'onlyMissing=false;dashboard()']]
  const strip='<div class="box dbStrip">'+stats.map(([label,v,i,action])=>'<button onclick="'+action+'"><span class="tile">'+ico(i)+'</span><span>'+label+'<b>'+v+'</b></span></button>').join('')+'<button class="dbGoal" onclick="openGoals()" title="Cài đặt chỉ tiêu"><span>Tiến độ '+ico(7)+'</span><b>'+(s.target?pct+'%':'Đặt mục tiêu')+'</b><span class="cardTrack"><i style="width:'+pct+'%"></i></span></button></div>'
- const activity='<section class="box dashPanel"><div class="bar"><h2>Bài gần nhất</h2>'+btn('Lịch sử '+ico(14),'dashOpen(1)','flat')+'</div><div class="dashRows" tabindex="0" role="region" aria-label="Bài gần nhất">'+(recent||empty('Chưa có bài đăng trong ngày.'))+'</div></section>'
- root.innerHTML=worldPanel()+strip+'<div class="dash dbGrid">'+pendingTop(s,d)+dashChart(s.counts)+activity+'</div><details class="dbDetail"><summary>Phân bổ chỉ tiêu · '+s.rows.length+' trang hoạt động</summary>'+dashRing(s)+'<small>Bài vượt chỉ tiêu không bù cho trang khác.</small></details>'
+ root.innerHTML=worldPanel()+strip+'<div class="dash dbGrid">'+pendingTop(s,d)+'</div>'
  worldTick()
  root.querySelectorAll('.todoPages,.todoList,.dashRows').forEach((x,i)=>x.scrollTop=scrolls[i]||0)
 }
@@ -1647,9 +1720,17 @@ function editIdea(id){
 
 function newSource(){openPanel('Thêm nguồn','<form id="edit">'+field('Tên nguồn','name','','text','required')+field('Địa chỉ','url','','url','required')+choose('target',pageOpts(),val('pick'),'Mọi trang')+' <button class="main">Lưu</button></form>');el('edit').onsubmit=e=>{e.preventDefault();if(!safe(val('url')))return say('Cần link https hoặc http');save({id:uid(),type:'source',url:val('url'),name:val('name'),pid:val('target')})}}
 
+function reportDay(date){go(8);dateSet(date)}
+function reportPanels(){
+ const s=dashStats(today(),dashPeriod)
+ const recent=s.recent.map(r=>'<button class="latest" onclick="compose(\''+r.pid+'\',\''+r.id+'\')"><span>'+r.at.slice(11)+'</span>'+esc(r.name)+'<p>'+esc(r.body||'Không lưu nội dung')+'</p></button>').join('')
+ const activity='<section class="box dashPanel"><div class="bar"><h2>Bài gần nhất</h2>'+btn('Lịch sử '+ico(14),'dashOpen(1)','flat')+'</div><div class="dashRows" tabindex="0" role="region" aria-label="Bài gần nhất">'+(recent||empty('Chưa có bài đăng trong ngày.'))+'</div></section>'
+ return '<div class="dash" style="margin:20px 0">'+dashChart(s.counts)+activity+'</div>'+dashRing(s)
+}
 function report(){
  let rows=pages().map(p=>{let d=today(p),a=logs().filter(x=>x.pid===p.id&&x.at>=shift(d,1-period)&&x.at.slice(0,10)<=d);return {p,n:a.length,c:a.filter(x=>x.body).length}})
  root.innerHTML='<div class="bar"><h2>'+rows.reduce((s,r)=>s+r.n,0)+' bài đã đăng</h2><div class="row">'+[1,7,30].map(n=>btn(n===1?'Hôm nay':n+' ngày','period='+n+';report()',period===n?'green':'')).join('')+'</div></div>'+rows.map(({p,n,c})=>'<article class="bar">'+person(p)+'<span>'+n+' bài · '+c+' có nội dung · '+(n-c)+' để trống</span></article>').join('')
+ root.insertAdjacentHTML('beforeend',reportPanels())
 }
 let showLocked=false
 function accountView(locked){showLocked=locked;accounts()}
