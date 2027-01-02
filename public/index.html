@@ -457,6 +457,21 @@ body.workFocus .dbStrip b{font-size:16px}
  #content .worldTop button{font-size:12px}
  #content .dbGrid{grid-template-columns:100%}
 }
+</style><style>#pickHistory{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px 10px;margin:9px 0;font-size:13px}
+#pickHistory .recentHead,.recentMeta{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#pickHistory .recentHead button[hidden]{display:none}
+#pickHistory button.flat{font-size:12px;padding:4px;flex:none}
+.recentHead>b,.recentMeta b,.recentBody,.stockLast{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.recentMeta time{color:var(--sub);font-size:11px;flex:none;font-variant-numeric:tabular-nums}
+.recentRows{max-height:clamp(90px,18dvh,155px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.recentItem{display:flex;gap:5px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+#pickHistory details{min-width:0;flex:1;margin:0;padding:0;border:0}
+#pickHistory summary{display:block;cursor:pointer;padding:0;font-size:13px;font-weight:400}
+.recentBody{color:var(--sub);font-size:12px}
+.recentMatch strong{color:#b5560c}
+#pickHistory details[open] .recentBody{white-space:pre-wrap;overflow-wrap:anywhere}
+#stockList .stockLast{color:var(--a);font-size:12px}
+#stockList .stockAdd{min-width:0}
 </style></head><body>
 <aside id="side"></aside><main><header><div class="row"><button id="menu" onclick="el('side').classList.add('open')">☰</button><div><h1 id="title"></h1><time id="vnTime"></time><p id="sub"></p></div></div><div id="dates" class="row"></div></header><section id="content">Đang tải dữ liệu…</section></main><dialog id="removeDialog" aria-labelledby="removeTitle"><h2 id="removeTitle"></h2><b id="removeName"></b><p id="removeBody"></p><p id="removeInfo"></p><div class="row"><button autofocus onclick="this.closest('dialog').close()">Hủy</button><button id="removeYes">Xác nhận gỡ</button></div></dialog><dialog id="imageModal"><div class="row"><a hidden id="downloadImage" download="bai-dang.jpg">Tải ảnh</a><button onclick="this.closest('dialog').close()">Đóng</button></div><p id="viewState" role="status"></p><img id="imageFull" alt="Ảnh bài đăng"></dialog><dialog id="panel"></dialog><div id="toast" role="status"></div>
 <script>
@@ -1087,17 +1102,48 @@ function preparePlan(id='',pid='',preset=''){
    save(item,()=>{if(tab===2){day=when.slice(0,10);render()}if(more)preparePlan('',item.pid,new Date(Date.parse(when+'Z')+3600000).toISOString().slice(0,16))},'Đã lưu lịch · '+fmt(when.slice(0,10))+' '+when.slice(11))
  }
 }
+function recentMatches(item,r){
+ const body=contentKey(item.body)
+ return !!((item.type==='post'&&r.sourcePost===item.id)||(body&&body===contentKey(r.body))||(item.photoId&&item.photoId===r.photoId))
+}
+function pickHistory(item,select){
+ const host=el('pickHistory')
+ host.innerHTML='<div class="recentHead"><b>Đã đăng gần đây</b><button type="button" class="flat green" hidden></button></div><div class="recentRows" tabindex="0" aria-label="Năm bài gần nhất"></div>'
+ const toggle=host.querySelector('button'),rows=host.lastElementChild
+ let all=false
+ function draw(){
+   const pid=select?.value,p=by(pid),local=p?.type==='page'&&!all
+   toggle.hidden=p?.type!=='page'
+   toggle.textContent=local?'Xem mọi trang':'Chỉ trang đã chọn'
+   host.querySelector('b').textContent=local?'Gần đây · '+p.name:'Đã đăng gần đây'
+   const records=logs().filter(x=>!local||x.pid===pid).slice(0,5)
+   rows.innerHTML=records.map(r=>{
+     const match=recentMatches(item,r)
+     const name=by(r.pid)?.name||r.name
+     const body=r.body||r.note||(r.photoId?'Bài có ảnh':'Không lưu nội dung')
+     return '<div class="recentItem'+(match?' recentMatch':'')+'"><details><summary><span class="recentMeta"><b>'+esc(name)+'</b><time>'+esc(r.at.slice(11))+' · '+esc(fmt(r.at.slice(0,10)))+'</time></span><span class="recentBody">'+(match?'<strong>Trùng bài · </strong>':'')+esc(body)+'</span></summary></details>'+(photoOK(r.photoId)?'<button type="button" class="flat green" data-photo="'+esc(r.photoId)+'">Xem ảnh</button>':'')+'</div>'
+   }).join('')||'<small>Chưa có bài đã đăng.</small>'
+   rows.scrollTop=0
+ }
+ rows.onclick=e=>{const b=e.target.closest('[data-photo]');if(b)photoViewer(b.dataset.photo)}
+ toggle.onclick=()=>{all=!all;draw()}
+ host.refreshRecent=draw
+ draw()
+ return ()=>{all=false;draw()}
+}
 function sendPlan(id){
  const r=by(id)
  if(!r||r.type!=='plan')return say('Bài không còn trong lịch chờ.')
  if(!pages().length)return say('Hãy thêm hoặc bật một trang trước.')
- openPanel('Ghi nhận đã đăng','<form class="quickEntry planDone" id="entry">'+pickPlanPage(r.pid,false)+'<div id="planHint" role="status"></div><div class="quickLabel"><label for="body">Nội dung</label><small>Lịch '+fmt(r.at.slice(0,10))+' · '+r.at.slice(11)+'</small></div><textarea id="body" rows="3" placeholder="Không kèm nội dung" aria-describedby="dup">'+esc(r.body)+'</textarea><div id="dup" class="warn" aria-live="polite"></div><div class="doneActions"><button class="main" id="confirmPlan" type="submit">✓ Đã đăng</button><button type="button" id="editPlan">Sửa lịch</button></div><details id="doneExtra"><summary>Link bài đăng'+(r.media?' · Ảnh / video':'')+(r.note?' · Ghi chú':'')+'</summary>'+field('Link bài đã đăng (tùy chọn)','postedUrl',r.url,'url')+'<div class="row">'+link(r.media,'Ảnh / video')+link(r.url,'Link đã lưu')+'</div><p>'+esc(r.note)+'</p></details></form>')
+ openPanel('Ghi nhận đã đăng','<form class="quickEntry planDone" id="entry">'+pickPlanPage(r.pid,false)+'<div id="planHint" role="status"></div><div class="quickLabel"><label for="body">Nội dung</label><small>Lịch '+fmt(r.at.slice(0,10))+' · '+r.at.slice(11)+'</small></div><textarea id="body" rows="3" placeholder="Không kèm nội dung" aria-describedby="dup">'+esc(r.body)+'</textarea><div id="dup" class="warn" aria-live="polite"></div><section id="pickHistory"></section><div class="doneActions"><button class="main" id="confirmPlan" type="submit">✓ Đã đăng</button><button type="button" id="editPlan">Sửa lịch</button></div><details id="doneExtra"><summary>Link bài đăng'+(r.media?' · Ảnh / video':'')+(r.note?' · Ghi chú':'')+'</summary>'+field('Link bài đã đăng (tùy chọn)','postedUrl',r.url,'url')+'<div class="row">'+link(r.media,'Ảnh / video')+link(r.url,'Link đã lưu')+'</div><p>'+esc(r.note)+'</p></details></form>')
  const f=el('entry'),pick=el('planPage'),check=watchHistory(f,id),ok=el('confirmPlan')
  mountPhoto(f,r)
+ const rPreview={...r},updateRecent=pickHistory(rPreview,pick)
  let duplicateAck='',saving=false
  function reset(){duplicateAck='';ok.textContent='✓ Đã đăng'}
- f.oninput=e=>{reset();check(e)}
+ f.oninput=e=>{reset();check(e);if(e.target===el('body')||e.target===el('photoFile')){rPreview.body=val('body');rPreview.photoId=f.photoId||'';el('pickHistory').refreshRecent()}}
  pick.onchange=()=>{
+  updateRecent()
   reset()
   const p=checkPages().find(x=>x.id===pick.value)
   ok.disabled=!p
@@ -1365,20 +1411,25 @@ function usePost(id){
  const listNow=checkPages()
  if(!listNow.length)return openPanel('Chọn trang',empty('Hãy thêm trang trước.'))
  const posted=()=>logs().filter(r=>r.sourcePost===id||(post.body&&contentKey(r.body)===contentKey(post.body))||(post.photoId&&r.photoId===post.photoId))
- const prior=posted()
+ let postedNow=posted()
  const same=p=>!!post.topic&&contentKey(p.topic)===contentKey(post.topic)
- const used=p=>prior.some(r=>r.pid===p.id)
+ const used=p=>postedNow.some(r=>r.pid===p.id)
  const rank=p=>4*Number(used(p))+2*Number(!same(p))+Number(p.target>0&&onDay(p).length>=p.target)
  listNow.sort((a,b)=>rank(a)-rank(b))
- openPanel('Chọn trang đăng','<div class="pickHead"><p class="pickSnippet">'+esc(post.body||post.note||'Bài có ảnh')+'</p><small>Chọn tên trang để cộng 1 bài theo giờ Việt Nam. Chỉ ghi nhận, không đăng lên Facebook.</small><input id="stockFind" type="search" aria-label="Tìm trang" placeholder="Tìm trang, tài khoản, chủ đề…"><div id="stockCount"></div></div><div id="stockList"></div>')
+ openPanel('Chọn trang đăng','<div class="pickHead"><p class="pickSnippet">'+esc(post.body||post.note||'Bài có ảnh')+'</p><small>Chọn tên trang để cộng 1 bài theo giờ Việt Nam. Chỉ ghi nhận, không đăng lên Facebook.</small><input id="stockFind" type="search" aria-label="Tìm trang" placeholder="Tìm trang, tài khoản, chủ đề…"><div id="stockCount"></div></div><section id="pickHistory"></section><div id="stockList"></div>')
+ pickHistory(post)
  const input=el('stockFind'),box=el('stockList')
  function draw(){
+  postedNow=posted()
   const q=norm(input.value)
   const filtered=listNow.filter(p=>norm([p.name,p.account,p.topic].join(' ')).includes(q))
   el('stockCount').textContent=filtered.length+' / '+listNow.length+' trang · '+fmt(today())
+  const latest=new Map()
+  for(const r of logs())if(!latest.has(r.pid))latest.set(r.pid,r)
   box.innerHTML=filtered.map(p=>{
-   const count=onDay(p).length
-   return '<div class="stockChoice"><button class="stockAdd" data-plus="'+p.id+'">'+pageIcon(p.avatar)+'<span><b>'+esc(p.name)+'</b><small>'+esc([p.topic||'Chưa gán chủ đề',p.account!==p.name?p.account:''].filter(Boolean).join(' · '))+'</small>'+(used(p)?'<small class="dueLate">Đã dùng bài này</small>':'')+'</span><span>'+count+' / '+(p.target||'—')+' <strong>+1</strong></span></button><button class="flat" data-edit="'+p.id+'">Soạn</button></div>'
+   const count=onDay(p).length,last=latest.get(p.id)
+   const lastInfo=last?'<small class="stockLast">Gần nhất '+esc(last.at.slice(11))+' · '+esc(last.at.slice(0,10)===today()?'Hôm nay':fmt(last.at.slice(0,10)))+'</small>':''
+   return '<div class="stockChoice"><button class="stockAdd" data-plus="'+p.id+'">'+pageIcon(p.avatar)+'<span><b>'+esc(p.name)+'</b><small>'+esc([p.topic||'Chưa gán chủ đề',p.account!==p.name?p.account:''].filter(Boolean).join(' · '))+'</small>'+lastInfo+(used(p)?'<small class="dueLate">Đã dùng bài này</small>':'')+'</span><span>'+count+' / '+(p.target||'—')+' <strong>+1</strong></span></button><button class="flat" data-edit="'+p.id+'">Soạn</button></div>'
   }).join('')||empty('Không tìm thấy trang phù hợp.')
  }
  input.oninput=draw
@@ -2096,6 +2147,7 @@ async function syncFull(manual){
    if(snapshot!==JSON.stringify(next))localStorage.setItem(key,JSON.stringify(next))
    localStorage.setItem(baseKey,JSON.stringify(Object.fromEntries(next.map(r=>[r.id,r.v]))))
    data=next
+   if(changed&&panel.open&&el('pickHistory')){el('pickHistory').refreshRecent();el('stockFind')?.oninput?.()}
    if(tab===9)root.querySelectorAll('.captionLabel textarea').forEach(f=>f.refreshCaption?.())
    if(newHours&&tab===7){
     if(el('hourForm')?.dirty)el('hourFeedback').textContent='Giờ đã cập nhật từ nơi khác. Bấm Đặt lại để xem.'
